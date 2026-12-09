@@ -41,6 +41,42 @@ void main() {
       expect(sample('Shadowlands Goblin').crCombat, 1);
     });
 
+    test('a template may raise several rings and carry a gear note', () {
+      final t = NpcTemplate.fromJson({
+        'name': 'Three Rings',
+        'conflict_rank': {'combat': 2, 'intrigue': 0},
+        'rings': ['Air', 'Void', 'Water'],
+        'equipment_note': 'Add a yumi and quiver; remove any sword.',
+      });
+      expect(t.rings, ['Air', 'Void', 'Water']);
+      final bushi = sample('Loyal Bushi');
+      final out = applyTemplate(bushi, t);
+      for (final ring in ['Air', 'Void', 'Water']) {
+        expect(out.rings[ring], bushi.rings[ring]! + 1, reason: ring);
+      }
+      expect(out.rings['Earth'], bushi.rings['Earth']);
+      expect(out.rings['Fire'], bushi.rings['Fire']);
+      // Adversary: +1 Water → composure +2; +1 Air → focus +1; +1 Air and
+      // +1 Water → vigilance +1. Endurance (Earth + Fire) is unchanged.
+      expect(out.derived.endurance, bushi.derived.endurance);
+      expect(out.derived.composure,
+          '${int.parse(bushi.derived.composure) + 2}');
+      expect(out.derived.focus, '${int.parse(bushi.derived.focus) + 1}');
+      expect(out.derived.vigilance,
+          '${int.parse(bushi.derived.vigilance) + 1}');
+      expect(out.gearOther.last, 'Add a yumi and quiver; remove any sword.');
+      expect(bushi.gearOther, isNot(contains(t.equipmentNote)));
+      // Applying it twice does not repeat the note.
+      final twice = applyTemplate(out, t);
+      expect(twice.gearOther.where((g) => g == t.equipmentNote), hasLength(1));
+    });
+
+    test('the single-ring form of the Core templates still parses', () {
+      expect(template('Warrior').rings, ['Fire']);
+      expect(NpcTemplate.fromJson({'name': 'Bare'}).rings, isEmpty);
+      expect(template('Warrior').equipmentNote, '');
+    });
+
     test('adversary derived deltas apply ×2 and skip non-numeric values',
         () {
       final bushi = sample('Loyal Bushi');

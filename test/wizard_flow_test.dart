@@ -92,6 +92,102 @@ void main() {
     expect(character.baseRings[ringEarth], 3);
   });
 
+  testWidgets('a lone technique group in a starting set renders a picker',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    // Isawa Tensai (Fire) starts with "Fire Invocations": one invocation of
+    // the player's choice, not a technique of that name.
+    const school = 'Isawa Tensai School (Fire)';
+    final wizard = WizardState()
+      ..characterType = characterTypeSamurai
+      ..clan = 'Phoenix'
+      ..family = 'Isawa'
+      ..school = school;
+    wizard
+      ..techChoices = wizard.initialTechChoices(gameData.schoolByName(school))
+      ..ringChoices = ['Fire', 'Fire']
+      ..schoolSpecialRing = 'Void'
+      ..schoolSkills = ['Courtesy', 'Meditation', 'Theology'];
+
+    await tester.pumpWidget(
+        testApp(NewCharacterWizard(initialState: wizard, initialPage: 1)));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a starting technique: Fire Invocations'),
+        findsOneWidget);
+    expect(find.text('Starting technique: Fire Invocations'), findsNothing);
+
+    // The open pick still gates the page.
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Part 2: Role and School'), findsOneWidget);
+  });
+
+  testWidgets('the Shadow Branded heritage offers the brand and demands its '
+      'inversion', (tester) async {
+    tester.view.physicalSize = const Size(1400, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final wizard = completeBuild()
+      ..heritageSource = 'HoS'
+      ..ancestor1 = 'Shadow Branded'
+      ..chosenAncestor = 1;
+    await tester.pumpWidget(
+        testApp(NewCharacterWizard(initialState: wizard, initialPage: 5)));
+    await tester.pumpAndSettle();
+    expect(find.text('Granted: Sixth Sense · Cognitive Lapses'),
+        findsOneWidget);
+    expect(find.text('Free inversion'), findsNothing);
+
+    // Declined: nothing more to answer.
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Part 7: Death'), findsOneWidget);
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+
+    // Accepted: the free inversion is required.
+    await tester
+        .tap(find.text('Accept the shadow brand (−3 honor, −3 glory)'));
+    await tester.pumpAndSettle();
+    expect(wizard.heritageBrandAccepted, isTrue);
+    expect(find.text('Free inversion'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Part 6: Ancestry and Family'), findsOneWidget);
+    expect(
+        find.text(
+            'Choose the free inversion for your shadow brand (Question 18).'),
+        findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the dice button works on a heritage choice with no die ranges',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    // Skulk is already a starting technique, so Shadowy Enforcer offers
+    // Fitness or Skulduggery instead: a plain choice, no d10 ranges.
+    final wizard = completeBuild()
+      ..techChoices = ['Skulk', 'Striking as Earth']
+      ..heritageSource = 'HoS'
+      ..ancestor1 = 'Shadowy Enforcer'
+      ..chosenAncestor = 1;
+    await tester.pumpWidget(
+        testApp(NewCharacterWizard(initialState: wizard, initialPage: 5)));
+    await tester.pumpAndSettle();
+    expect(wizard.q18OtherEffects, '');
+    await tester.tap(find.byIcon(Icons.casino_outlined).last);
+    await tester.pumpAndSettle();
+    expect(['Fitness', 'Skulduggery'], contains(wizard.q18OtherEffects));
+  });
+
   testWidgets('validation blocks advancing with unanswered questions',
       (tester) async {
     tester.view.physicalSize = const Size(1400, 1000);

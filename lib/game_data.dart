@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'game_data_models.dart';
 import 'npc_models.dart';
+import 'rules_constants.dart';
 
 /// Heroes of Rokugan campaign data (assets/data/hor/). Kept in its own
 /// container, never merged into the stock lists, so no stock picker or
@@ -385,6 +386,8 @@ class GameData {
         for (final q in qualities) q.name,
         for (final t in titles) t.titleAbility,
         for (final s in schools) ...[s.schoolAbility, s.masteryAbility],
+        // The shadow brand shows among a character's abilities.
+        abilityShadowBrand,
       }.toList()
         ..sort();
 

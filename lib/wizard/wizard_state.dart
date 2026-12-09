@@ -3,6 +3,7 @@
 // Character. Ported from src/characterwizard/newcharwizardpage1-7.cpp;
 // UI-free so the assembly rules are unit-testable.
 
+import '../advance.dart';
 import '../character.dart';
 import '../game_data.dart';
 import '../game_data_models.dart';
@@ -20,7 +21,16 @@ const question8Skills = [
 ];
 
 /// Heritage-table source books, in the original's order.
-const heritageSources = ['Core', 'SL', 'CoS', 'CR', 'FoV', 'WotW', 'CotFW'];
+const heritageSources = [
+  'Core',
+  'SL',
+  'CoS',
+  'CR',
+  'FoV',
+  'WotW',
+  'CotFW',
+  'HoS',
+];
 
 /// Heroes of Rokugan services a character's giri may answer to (Q5), and the
 /// campaign title each one carries (Q20). Rōnin must serve a Regent (every
@@ -55,12 +65,19 @@ enum HeritageEffectKind {
   ringExchange, // raise one ring, lower another
   namedItem, // outcome maps directly to a named item added to gear
   mixed, // per-outcome behavior (e.g. "other": ring exchange vs item)
+  // Hand of Secrets p. 96:
+  grant, // nothing to choose: only the entry's granted traits
+  itemChoice, // one item of rarity 7 or lower, no heirloom qualities
+  techniqueOrSkill, // a named technique, or a skill if it is already known
+  unheldSkill, // +1 in a skill the character has no ranks in
+  shadowBrand, // an optional shadow brand with its free rank 1 inversion
   none,
 }
 
 class WizardState {
   // ---- Page 1: clan & family (Q1-2) ----
-  String characterType = characterTypeSamurai; // Samurai|Rōnin|Peasant|Gaijin
+  // Samurai | Rōnin | Peasant | Gaijin | Ningyo
+  String characterType = characterTypeSamurai;
   String clan = '';
   String family = '';
   String familyRing = '';
@@ -68,6 +85,21 @@ class WizardState {
   String upbringing = '';
   String upbringingRing = '';
   List<String> upbringingSkills = ['', '', ''];
+
+  // Ningyo (Core p. 306 alterations; Hand of Secrets p. 91). Kept apart
+  // from [clan]/[family] so nothing keyed on a samurai's clan ever fires.
+  String ningyoClan = ''; // Q1: whose lands they grew up in (ring + skill)
+  int ningyoStatus = ningyoStatusMin; // Q1: the player's pick, 20-24
+  String ningyoRing = ''; // Q2 peasant family: +1 to any one ring
+  List<String> ningyoTradeSkills = ['', '']; // Q2: +1 to two Trade skills
+  String ningyoHeirloom = ''; // Q18: one inherited item of rarity <= 5
+
+  static const ningyoStatusMin = 20;
+  static const ningyoStatusMax = 24;
+  static const ningyoGlory = 25;
+  static const ningyoZeni = 10;
+  static const ningyoDefaultClan = 'Unicorn';
+  static const ningyoTradeGroup = 'Trade skills';
 
   // ---- Page 2: role & school (Q3-4) ----
   String school = '';
@@ -154,6 +186,16 @@ class WizardState {
 
   bool get isSamurai => characterType == characterTypeSamurai;
 
+  /// A ningyo built with the Core p. 306 alterations (never under Heroes of
+  /// Rokugan, which has no nonhuman PCs).
+  bool get isNingyo => characterType == characterTypeNingyo && !horMode;
+
+  /// Whether a question the alterations leave alone follows the samurai
+  /// rule and wording. Core p. 306 alters only Questions 1, 2, 3, 5, 7 and
+  /// 18, so a ningyo takes the samurai side everywhere else — never the
+  /// Path of Waves rōnin side (no bond, no Q8/Q14 item).
+  bool get samuraiRules => isSamurai || isNingyo;
+
   /// Switches the character type and clears every answer the new type
   /// invalidates — including the HoR service (a rōnin cannot keep a
   /// clan-champion giri chosen as a samurai).
@@ -177,7 +219,26 @@ class WizardState {
     horQ6Skill = '';
     takeLegacy = false;
     legacy = '';
+    // The usual answer to a ningyo's Question 1 is "Unicorn Clan" (Hand of
+    // Secrets p. 91); it stays a free choice.
+    ningyoClan = value == characterTypeNingyo ? ningyoDefaultClan : '';
+    ningyoStatus = ningyoStatusMin;
+    ningyoRing = '';
+    ningyoTradeSkills = ['', ''];
+    ningyoHeirloom = '';
   }
+
+  /// Trade skills offered for ningyo family pick [slot]: the two picks must
+  /// differ.
+  List<String> ningyoTradeSkillOptions(int slot) => [
+        for (final skill in gameData.skillsByGroup(ningyoTradeGroup))
+          if (skill != ningyoTradeSkills[1 - slot]) skill
+      ];
+
+  /// Items a ningyo may have inherited (Core p. 306, Question 18): anything
+  /// of rarity 5 or lower.
+  static List<String> ningyoHeirloomOptions() =>
+      equipmentSpecialOptions('One Item of Rarity 5 or Lower') ?? const [];
 
   /// Selects the HoR rōnin background and sizes the skill-pick list to its
   /// skill_choices count, so data with any number of choices renders and
@@ -195,6 +256,10 @@ class WizardState {
   /// traits, ring exchanges) ever apply.
   String get heritage {
     if (usesLegacy) return '';
+    // Only samurai roll on a heritage table (and everyone in Heroes of
+    // Rokugan, which has its own): ancestors left over from before a type
+    // switch must not follow the character.
+    if (!isSamurai && !horMode) return '';
     return chosenAncestor == 1
         ? ancestor1
         : (chosenAncestor == 2 ? ancestor2 : '');
@@ -264,6 +329,16 @@ class WizardState {
         return HeritageEffectKind.namedItem;
       case 'other':
         return HeritageEffectKind.mixed;
+      case 'Grant':
+        return HeritageEffectKind.grant;
+      case 'Item':
+        return HeritageEffectKind.itemChoice;
+      case 'Technique or Skill':
+        return HeritageEffectKind.techniqueOrSkill;
+      case 'Unheld Skill':
+        return HeritageEffectKind.unheldSkill;
+      case 'Shadow Brand':
+        return HeritageEffectKind.shadowBrand;
       default:
         return HeritageEffectKind.none;
     }
@@ -319,6 +394,10 @@ class WizardState {
     if (isSamurai) {
       bump(gameData.clanByName(clan)?.ringIncrease ?? '');
       bump(familyRing);
+    } else if (isNingyo) {
+      // Q1 as for a samurai of that clan; Q2 the peasant family's any-ring.
+      bump(gameData.clanByName(ningyoClan)?.ringIncrease ?? '');
+      bump(ningyoRing);
     } else if (horMode) {
       // HoR rōnin: any-ring clan block + background ring, no region or
       // upbringing.
@@ -333,7 +412,10 @@ class WizardState {
     }
     bump(schoolSpecialRing);
 
-    // Heritage ring exchanges (page 7 calcRings).
+    // Heritage ring exchanges (page 7 calcRings). Only while the heritage
+    // itself applies: the picks outlive a switch to a character type that
+    // has no heritage roll.
+    if (heritageEntry == null) return rings;
     if (q18OtherEffects == 'Ring Exchange' ||
         q18OtherEffects == 'Void ring exchange' ||
         q18OtherEffects == 'Air/Fire ring exchange') {
@@ -407,11 +489,63 @@ class WizardState {
     }
   }
 
-  /// Whether the chosen heritage effect grants a bonus skill.
-  bool _heritageGrantsSkill() {
+  /// The kind of the chosen heritage's effect (none when no heritage).
+  HeritageEffectKind get heritageKind {
     final entry = heritageEntry;
-    if (entry == null) return false;
-    return effectKindOf(entry) == HeritageEffectKind.skill;
+    return entry == null ? HeritageEffectKind.none : effectKindOf(entry);
+  }
+
+  /// Shadowy Enforcer: whether the technique the heritage teaches is already
+  /// one of the school's starting techniques — then it grants a skill
+  /// instead. Derived from the page 2 picks on every read, so a later change
+  /// of school or starting technique can never leave it stale.
+  bool get heritageTechniqueHeld {
+    final technique = heritageEntry?.otherEffects.technique ?? '';
+    return technique.isNotEmpty && techChoices.contains(technique);
+  }
+
+  /// Shadow Branded heritage: whether the optional brand was accepted.
+  bool get heritageBrandAccepted =>
+      heritageKind == HeritageEffectKind.shadowBrand &&
+      q18OtherEffects == heritageEffectShadowBrand;
+
+  /// The free inversion choices of an accepted heritage brand: rank 1
+  /// inversions that are not already starting techniques.
+  List<String> heritageInversionOptions() => [
+        for (final tech in gameData.techniquesByGroup(categoryInversions,
+            minRank: 1, maxRank: 1))
+          if (!techChoices.contains(tech.name)) tech.name
+      ];
+
+  /// Whether the chosen heritage effect grants a bonus skill.
+  bool _heritageGrantsSkill() => switch (heritageKind) {
+        HeritageEffectKind.skill || HeritageEffectKind.unheldSkill => true,
+        HeritageEffectKind.techniqueOrSkill => heritageTechniqueHeld,
+        _ => false,
+      };
+
+  /// What page 6 must still be told about the chosen heritage, as a code
+  /// the shell turns into a message; null when nothing is missing. Only the
+  /// Hand of Secrets kinds are checked — the older tables' picks have
+  /// always been optional.
+  String? get heritageProblem {
+    switch (heritageKind) {
+      case HeritageEffectKind.shadowBrand:
+        // Empty, or since taken as a starting technique on page 2 (the
+        // dropdown then shows blank and assemble() would teach nothing).
+        if (heritageBrandAccepted &&
+            !heritageInversionOptions().contains(q18Secondary)) {
+          return 'inversion';
+        }
+      case HeritageEffectKind.unheldSkill:
+        if (q18OtherEffects.isEmpty) return 'skill';
+        if (!unheldSkillOptions().contains(q18OtherEffects)) return 'unheld';
+      case HeritageEffectKind.techniqueOrSkill:
+        if (heritageTechniqueHeld && q18OtherEffects.isEmpty) return 'skill';
+      default:
+        break;
+    }
+    return null;
   }
 
   /// Creation cap for [skill]: 3 as printed, 2 in HoR mode — where only the
@@ -432,7 +566,11 @@ class WizardState {
             : <String>[],
         if (isSamurai)
           ...gameData.familyByName(clan, family)?.skillIncrease ?? <String>[],
-        if (!isSamurai && !horMode)
+        if (isNingyo) ...[
+          gameData.clanByName(ningyoClan)?.skillIncrease ?? '',
+          ...ningyoTradeSkills,
+        ],
+        if (!isSamurai && !isNingyo && !horMode)
           gameData.regionByName(region)?.skillIncrease ?? '',
         if (!isSamurai && horMode) ...[
           gameData.hor.roninSkillIncrease,
@@ -441,7 +579,8 @@ class WizardState {
         ...upbringingSkills,
         ...schoolSkills,
         if (horMode) ...[horQ5Skill, horQ6Skill],
-        q7Skill,
+        // Question 7 is skipped for a ningyo (Core p. 306).
+        if (!isNingyo) q7Skill,
         q8Skill,
         if (q13PickedAdvantage == false) q13Skill,
         parentSkill,
@@ -546,6 +685,13 @@ class WizardState {
           ? gameData.schools
           : gameData.schoolsOf(clan);
       return [for (final school in schools) school.name];
+    }
+    if (isNingyo) {
+      return [
+        for (final school in gameData.schools)
+          if (school.clan == characterTypeNingyo || unrestrictedSchool)
+            school.name
+      ];
     }
     if (characterType == characterTypeGaijin) {
       final subtype = gameData.regionByName(region)?.subtype ?? '';
@@ -654,7 +800,8 @@ class WizardState {
   }
 
   /// Expands a school starting-technique option set like the original: a
-  /// subcategory name becomes all rank-1 techniques of that subcategory.
+  /// subcategory name becomes all rank-1 techniques of that subcategory
+  /// (minus those [creationTechniqueAllowed] rules out).
   List<String> expandTechniqueOptions(ChoiceSet set) {
     final subcategories = {
       for (final tech in gameData.techniques) tech.subcategory
@@ -665,7 +812,7 @@ class WizardState {
         options.addAll([
           for (final tech
               in gameData.techniquesByGroup(option, minRank: 1, maxRank: 1))
-            tech.name
+            if (creationTechniqueAllowed(tech)) tech.name
         ]);
       } else {
         options.add(option);
@@ -673,6 +820,38 @@ class WizardState {
     }
     return options;
   }
+
+  /// Whether [tech] may be offered when a starting set names a whole
+  /// subcategory: a technique restricted to a clan other than the
+  /// character's is left out (Ancestral Army is Lion-only). Restrictions
+  /// that are not clan names (roles, regions) are not judged here.
+  bool creationTechniqueAllowed(Technique tech) =>
+      tech.restriction.isEmpty ||
+      tech.restriction == clan ||
+      gameData.clanByName(tech.restriction) == null;
+
+  /// The technique a one-option starting set grants outright, or null when
+  /// the player picks: a lone subcategory name ("Fire Invocations") expands
+  /// to several techniques and is a choice, not a grant.
+  String? fixedTechniqueOf(ChoiceSet set) {
+    if (set.options.length != 1) return null;
+    final expanded = expandTechniqueOptions(set);
+    return expanded.length == 1 ? expanded.single : null;
+  }
+
+  /// How many [techChoices] slots [set] takes: its size, or none when it
+  /// expands to nothing (an empty slot could never be filled and would block
+  /// the page forever).
+  int techniqueSlotsOf(ChoiceSet set) =>
+      expandTechniqueOptions(set).isEmpty ? 0 : set.size;
+
+  /// One [techChoices] entry per starting-technique slot of [school], fixed
+  /// grants pre-filled.
+  List<String> initialTechChoices(School? school) => [
+        for (final set in school?.startingTechniques ?? const <ChoiceSet>[])
+          for (var i = 0; i < techniqueSlotsOf(set); i++)
+            fixedTechniqueOf(set) ?? ''
+      ];
 
   /// Starting-outfit special directives → concrete pickable options
   /// (page 2 handleSpecCases).
@@ -723,6 +902,32 @@ class WizardState {
   static int equipmentSpecialCount(String directive) =>
       directive.startsWith('Two ') ? 2 : 1;
 
+  /// Outfit options that stand for several items: label → the item names
+  /// granted. The label is what school data lists and the page shows.
+  static const outfitBundles = {
+    'Yumi and quiver of arrows with three special arrows': [
+      'Yumi',
+      'Quiver of Arrows',
+      'Armor-Piercing [Arrow]',
+      'Flesh-Cutter [Arrow]',
+      'Humming-Bulb [Arrow]',
+    ],
+    // Hand of Secrets p. 85 (Kitsuki Vigilant School).
+    'Bandolier of Five Shuriken': [
+      'Shuriken',
+      'Shuriken',
+      'Shuriken',
+      'Shuriken',
+      'Shuriken',
+    ],
+    'Yumi and Quiver of Arrows': ['Yumi', 'Quiver of Arrows'],
+  };
+
+  /// The item names an outfit [entry] grants: a bundle's components, or the
+  /// entry itself.
+  static List<String> outfitItemNames(String entry) =>
+      outfitBundles[entry] ?? [entry];
+
   // ---------------------------------------------------------------------
   // Assembly (page 7)
   // ---------------------------------------------------------------------
@@ -756,7 +961,16 @@ class WizardState {
 
   String buildNotes() {
     final buffer = StringBuffer();
-    if (isSamurai) {
+    if (isNingyo) {
+      // Question 7 is skipped; the rest read as a samurai's.
+      buffer
+        ..write('1. Grew up in: $ningyoClan lands')
+        ..write('\n\n4. Standing out in school:\n$q4Text');
+      // The ritual asks the player to record the disguise (HoS p. 104).
+      if (techChoices.contains('Deceptive Reflection')) {
+        buffer.write('\n\nHuman disguise (Deceptive Reflection): \n');
+      }
+    } else if (isSamurai) {
       buffer
         ..write('4. Standing out in school:\n$q4Text')
         ..write('\n\n7. Clan Relationship: \n$q7Text');
@@ -772,7 +986,7 @@ class WizardState {
       ..write('\n\n11. At Peace: \n$q11Text')
       ..write('\n\n12. Anxiety: \n$q12Text')
       ..write('\n\n13. Important Relationship: \n$q13Text');
-    if (isSamurai) {
+    if (samuraiRules) {
       buffer
         ..write('\n\n14. Distinctive Traits and Behaviors: \n$q14Text')
         ..write('\n\n15. Under Stress: \n$q15Text')
@@ -820,6 +1034,24 @@ class WizardState {
     return buffer.toString();
   }
 
+  /// Indexes into [techChoices] that hold a mistsong: for a school with the
+  /// Song of the Mistsinger ability, the pick from a starting set that names
+  /// a whole group (the free Water invocation of Hand of Secrets p. 91).
+  Set<int> _mistsongSlots(School? school) {
+    if (school?.schoolAbility != schoolAbilityMistsinger) return const {};
+    final slots = <int>{};
+    var slot = 0;
+    for (final set in school!.startingTechniques) {
+      final isGroupPick =
+          set.options.length == 1 && fixedTechniqueOf(set) == null;
+      for (var i = 0; i < techniqueSlotsOf(set); i++) {
+        if (isGroupPick) slots.add(slot);
+        slot++;
+      }
+    }
+    return slots;
+  }
+
   /// Assembles the wizard's answers into the global [character]
   /// (page 7 initializePage + validatePage).
   void assemble() {
@@ -844,6 +1076,12 @@ class WizardState {
       honor += heritageData?.honor ?? 0;
       glory += heritageData?.glory ?? 0;
       status += heritageData?.status ?? 0;
+    } else if (isNingyo) {
+      // Core p. 306: status of the player's choice from 20 to 24; the
+      // peasant family's Glory 25 and 10 zeni; honor from the school.
+      status = ningyoStatus.clamp(ningyoStatusMin, ningyoStatusMax);
+      glory = ningyoGlory;
+      zeni = ningyoZeni;
     } else if (horMode) {
       // HoR rōnin: campaign clan block + background, and the campaign
       // heritage table applies to rōnin like everyone else.
@@ -880,6 +1118,12 @@ class WizardState {
           zeni = wealth.value;
       }
     }
+    // Hand of Secrets p. 96: accepting the Shadow Branded heritage's brand
+    // costs a further 3 honor and 3 glory.
+    if (heritageBrandAccepted) {
+      honor -= 3;
+      glory -= 3;
+    }
     if (horMode) {
       // Q7/Q8 both carry a skill on either branch; the attribute swings are
       // the campaign's (+5/−5 glory, +5/−3 honor).
@@ -892,7 +1136,8 @@ class WizardState {
       // Q20: the mandatory campaign title sets Status to 40.
       if (horCampaignTitle.isNotEmpty) status = 40;
     } else {
-      if (q7Positive == true) glory += 5;
+      // Question 7 is skipped for a ningyo (Core p. 306).
+      if (q7Positive == true && !isNingyo) glory += 5;
       if (q8Choice == 'pos') honor += 10;
     }
 
@@ -907,6 +1152,12 @@ class WizardState {
       character.clan = clan;
       character.family = family;
       character.heritage = heritage;
+    } else if (isNingyo) {
+      // Like a rōnin: no clan, family or heritage a lookup could resolve.
+      // (The Family field stays editable on the Character tab.)
+      character.clan = characterTypeNingyo;
+      character.family = '';
+      character.heritage = 'None';
     } else if (horMode) {
       // The background is not a family name anything downstream can look
       // up (PDF export, derived stats), so it lives in the notes instead.
@@ -929,11 +1180,25 @@ class WizardState {
     character.baseRings = calcRings().rings;
     character.baseSkills = calcSkills().skills;
 
-    // Techniques.
+    // Techniques. A Mistsinger's free Water invocation is recorded as a
+    // cost-0 Mistsong advance rather than a bare starting technique, so
+    // mistsongs stay identifiable and countable against school rank.
+    final mistsongSlots = _mistsongSlots(schoolData);
     character.techniques = [
-      for (final tech in techChoices)
-        if (tech.isNotEmpty) tech
+      for (var i = 0; i < techChoices.length; i++)
+        if (techChoices[i].isNotEmpty && !mistsongSlots.contains(i))
+          techChoices[i]
     ];
+    for (final slot in mistsongSlots) {
+      if (slot < techChoices.length && techChoices[slot].isNotEmpty) {
+        character.advanceStack.add(Advance(
+          type: advanceTypeTechnique,
+          name: techChoices[slot],
+          track: trackMistsong,
+          cost: 0,
+        ));
+      }
+    }
     if (heritageData != null &&
         effectKindOf(heritageData) == HeritageEffectKind.technique &&
         q18Secondary.isNotEmpty) {
@@ -941,6 +1206,21 @@ class WizardState {
     }
     if (horMode && horQ19Technique.isNotEmpty) {
       character.techniques.add(horQ19Technique);
+    }
+    // Shadowy Enforcer teaches its technique unless the school already did
+    // (then the heritage skill pick is counted instead).
+    if (heritageKind == HeritageEffectKind.techniqueOrSkill &&
+        !heritageTechniqueHeld) {
+      character.techniques.add(heritageData!.otherEffects.technique);
+    }
+    // An accepted heritage brand: the character starts branded, knowing the
+    // free rank 1 inversion.
+    if (heritageBrandAccepted) {
+      character.shadowBrand = true;
+      if (q18Secondary.isNotEmpty &&
+          !character.techniques.contains(q18Secondary)) {
+        character.techniques.add(q18Secondary);
+      }
     }
 
     // Equipment.
@@ -951,21 +1231,15 @@ class WizardState {
         final only = set.options.single;
         if (only.isEmpty) continue;
         if (equipmentSpecialOptions(only) != null) continue; // chosen already
-        if (only == 'Yumi and quiver of arrows with three special arrows') {
-          continue; // expanded via equipChoices below
+        for (final name in outfitItemNames(only)) {
+          items.addAll(itemsFor(name));
         }
-        items.addAll(itemsFor(only));
       }
     }
     for (final choice in equipChoices) {
       if (choice.isEmpty || equipmentSpecialOptions(choice) != null) continue;
-      if (choice == 'Yumi and quiver of arrows with three special arrows') {
-        items.addAll(itemsFor('Yumi'));
-        items.addAll(itemsFor('armor-piercing arrow'));
-        items.addAll(itemsFor('flesh-cutter arrow'));
-        items.addAll(itemsFor('humming-bulb arrow'));
-      } else {
-        items.addAll(itemsFor(choice));
+      for (final name in outfitItemNames(choice)) {
+        items.addAll(itemsFor(name));
       }
     }
     for (final choice in equipSpecialChoices) {
@@ -979,10 +1253,14 @@ class WizardState {
       }
     }
     // Q14: the personal accessory is samurai-and-rōnin alike in HoR.
-    if (!isSamurai || horMode) {
+    if (!samuraiRules || horMode) {
       if (q14Item.isNotEmpty) items.addAll(itemsFor(q14Item));
     }
-    if (!isSamurai && q8Item.isNotEmpty) items.addAll(itemsFor(q8Item));
+    if (!samuraiRules && q8Item.isNotEmpty) items.addAll(itemsFor(q8Item));
+    // Q18 for a ningyo: one inherited item in place of a heritage roll.
+    if (isNingyo && ningyoHeirloom.isNotEmpty) {
+      items.addAll(itemsFor(ningyoHeirloom));
+    }
     if (q16Item.isNotEmpty) items.addAll(itemsFor(q16Item));
 
     // Heritage items.
@@ -1010,6 +1288,8 @@ class WizardState {
               q18Secondary.isNotEmpty) {
             items.addAll(itemsFor(q18Secondary));
           }
+        case HeritageEffectKind.itemChoice:
+          if (q18Secondary.isNotEmpty) items.addAll(itemsFor(q18Secondary));
         default:
           break;
       }
@@ -1055,6 +1335,11 @@ class WizardState {
       }
       final auto = autoGrantedTraits[heritageData.result];
       if (auto != null) traits.add(auto);
+      // Data-driven grants (Hand of Secrets): never a second copy of a
+      // trait a creation pick already supplied.
+      for (final grant in heritageData.otherEffects.grants) {
+        if (!traits.contains(grant)) traits.add(grant);
+      }
       // The adversity is the price of the marked item; grant neither
       // without the other (page 6 validation requires the pick, this is
       // the engine-level guarantee).

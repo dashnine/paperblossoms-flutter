@@ -2177,5 +2177,172 @@
             "status": 0
         },
         "source": "CotFW"
+    },
+    {
+        "roll": {
+            "min": 1,
+            "max": 1
+        },
+        "result": "Legacy of the Scorpion",
+        "modifiers": {
+            "glory": 0,
+            "honor": 0,
+            "status": 3
+        },
+        "other_effects": {
+            "type": "Grant",
+            "instructions": "You gain the Blessed Lineage advantage (see page 103 of the core rulebook). While in a court setting, your glory rank is treated as 1 higher.",
+            "grants": ["Blessed Lineage"],
+            "outcomes": []
+        },
+        "source": "HoS"
+    },
+    {
+        "roll": {
+            "min": 2,
+            "max": 3
+        },
+        "result": "Tragic Romance",
+        "modifiers": {
+            "glory": 3,
+            "honor": 3,
+            "status": 0
+        },
+        "other_effects": {
+            "type": "Item",
+            "instructions": "You possess a memento of your ancestor's lost love: choose a single item of rarity 7 or less and gain it.",
+            "outcomes": []
+        },
+        "source": "HoS"
+    },
+    {
+        "roll": {
+            "min": 4,
+            "max": 5
+        },
+        "result": "Earned a Life Debt",
+        "modifiers": {
+            "glory": -3,
+            "honor": 0,
+            "status": 0
+        },
+        "other_effects": {
+            "type": "Grant",
+            "instructions": "You gain the Support of [One Group] advantage (see page 110 of the core rulebook). Work with your GM to select a group connected to your ancestor's sacrifice.",
+            "grants": ["Support of [One Group]"],
+            "outcomes": []
+        },
+        "source": "HoS"
+    },
+    {
+        "roll": {
+            "min": 6,
+            "max": 7
+        },
+        "result": "Shadowy Enforcer",
+        "modifiers": {
+            "glory": -5,
+            "honor": 0,
+            "status": 0
+        },
+        "other_effects": {
+            "type": "Technique or Skill",
+            "instructions": "Gain the Skulk ninjutsu technique. If you already possess it, increase either your Fitness or Skulduggery rank by one.",
+            "technique": "Skulk",
+            "outcomes": [
+                {
+                    "outcome": "Fitness"
+                },
+                {
+                    "outcome": "Skulduggery"
+                }
+            ]
+        },
+        "source": "HoS"
+    },
+    {
+        "roll": {
+            "min": 8,
+            "max": 8
+        },
+        "result": "Junshin",
+        "modifiers": {
+            "glory": -3,
+            "honor": 5,
+            "status": 0
+        },
+        "other_effects": {
+            "type": "Unheld Skill",
+            "instructions": "You gain the Famously Honest distinction (see page 104 of the core rulebook) and gain +1 rank in a skill in which you have 0 ranks. Scorpion do not trust you unless you give them no choice.",
+            "grants": ["Famously Honest"],
+            "outcomes": []
+        },
+        "source": "HoS"
+    },
+    {
+        "roll": {
+            "min": 9,
+            "max": 9
+        },
+        "result": "Traitor",
+        "modifiers": {
+            "glory": -3,
+            "honor": -3,
+            "status": 0
+        },
+        "other_effects": {
+            "type": "Skill",
+            "instructions": "Roll a ten-sided die to determine a skill that will help redeem your family; increase that skill by one rank.",
+            "outcomes": [
+                {
+                    "roll": {
+                        "min": 1,
+                        "max": 3
+                    },
+                    "outcome": "Tactics"
+                },
+                {
+                    "roll": {
+                        "min": 4,
+                        "max": 6
+                    },
+                    "outcome": "Government"
+                },
+                {
+                    "roll": {
+                        "min": 7,
+                        "max": 9
+                    },
+                    "outcome": "Performance"
+                },
+                {
+                    "roll": {
+                        "min": 10,
+                        "max": 10
+                    },
+                    "outcome": "Skulduggery"
+                }
+            ]
+        },
+        "source": "HoS"
+    },
+    {
+        "roll": {
+            "min": 10,
+            "max": 10
+        },
+        "result": "Shadow Branded",
+        "modifiers": {
+            "glory": -5,
+            "honor": 0,
+            "status": 0
+        },
+        "other_effects": {
+            "type": "Shadow Brand",
+            "instructions": "You gain the Sixth Sense distinction (see page 110 of the core rulebook) and the Cognitive Lapses adversity (see page 118 of the core rulebook). You may also choose to gain a shadow brand as outlined on page 107 of Hand of Secrets; if you do, decrease your honor and glory each by 3.",
+            "grants": ["Sixth Sense", "Cognitive Lapses"],
+            "outcomes": []
+        },
+        "source": "HoS"
     }
 ]

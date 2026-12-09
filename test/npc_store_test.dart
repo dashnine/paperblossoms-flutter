@@ -38,7 +38,7 @@ void main() {
 
     await userDataStore.deleteCustomNpc('Test Yōjimbō');
     expect(gameData.npc.sampleByName('Test Yōjimbō'), isNull);
-    expect(gameData.npc.samples.length, 31);
+    expect(gameData.npc.samples.length, 35);
   });
 
   test('custom NPC shadows a bundled sample by name and resurrects on'
@@ -165,7 +165,7 @@ void main() {
     await File('${base.path}/homebrew/npcs.json').writeAsString('{{{');
     await userDataStore.loadHomebrew();
     expect(userDataStore.failedHomebrewFiles, contains('npcs.json'));
-    expect(gameData.npc.samples.length, 31);
+    expect(gameData.npc.samples.length, 35);
     // Clean up for other tests.
     await File('${base.path}/homebrew/npcs.json').delete();
     await File('${base.path}/encounters.json').delete();

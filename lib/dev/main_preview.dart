@@ -13,6 +13,7 @@ import '../item.dart';
 import '../l10n/l10n.dart';
 import '../locale_controllers.dart';
 import '../rules_constants.dart';
+import '../shadow_brand.dart';
 import '../screens/add_advance_page.dart';
 import '../screens/character_editor.dart';
 import '../screens/custom_legacies_page.dart';
@@ -105,6 +106,26 @@ void _seedDemoCharacter() {
   if (const bool.fromEnvironment('LEGACY')) {
     character.advDisadv.add('Heroic Life');
     character.addTrait(gameData.advDisadvByName('Student of Akodo')!);
+  }
+  // BRAND=true previews the shadow brand (Hand of Secrets p. 106): a branded
+  // character with the free inversion, one bought with XP and one lost in
+  // play (a Lost Technique row with its Restore button), and strife past
+  // composure so the Unstable Imprint banner shows on the Character tab.
+  if (const bool.fromEnvironment('BRAND')) {
+    gainShadowBrand(character, freeInversion: 'Meld into Shadow');
+    character.advanceStack.addAll([
+      Advance(
+          type: advanceTypeTechnique,
+          name: 'Eyes of the Abyss',
+          track: trackCurriculum,
+          cost: inversionXp),
+      Advance(
+          type: advanceTypeLostTechnique,
+          name: 'Shadow Limbs',
+          track: trackCurriculum,
+          cost: inversionXp),
+    ]);
+    character.strife = 99;
   }
   final katana = gameData.weaponByName('Katana')!;
   character.equipment = [
@@ -224,6 +245,39 @@ class _PreviewApp extends StatelessWidget {
       ..personalName = 'Tetsu';
   }
 
+  /// A complete ningyo Mistsinger for previewing the Ningyo wizard pages
+  /// (WIZARD=true NINGYO=true WIZARD_PAGE=<1-7>).
+  static WizardState _ningyoDemoWizard() {
+    return WizardState()
+      ..setCharacterType(characterTypeNingyo)
+      ..ningyoStatus = 22
+      ..ningyoRing = 'Air'
+      ..ningyoTradeSkills = ['Commerce', 'Seafaring']
+      ..school = 'White Shore Ningyo Mistsinger Order'
+      ..schoolSkills = ['Courtesy', 'Performance', 'Theology']
+      ..ringChoices = ['Earth', 'Water']
+      ..schoolSpecialRing = 'Void'
+      ..techChoices = [
+        'Drinking Deep of Crystalline Waters',
+        'Commune with the Spirits',
+        'Deceptive Reflection',
+        'Shallow Waters',
+        'The Rushing Wave',
+      ]
+      ..equipChoices = ['Trident']
+      ..q8Choice = 'pos'
+      ..distinction = 'Ambidexterity'
+      ..adversity = "Bishamon's Curse"
+      ..passion = 'Armament'
+      ..anxiety = 'Battle Trauma'
+      ..q13PickedAdvantage = true
+      ..q13Advantage = 'Paragon of Loyalty'
+      ..q16Item = 'Blanket'
+      ..parentSkill = 'Games'
+      ..ningyoHeirloom = 'Knife'
+      ..personalName = 'Shiosai';
+  }
+
   /// A mid-flight HoR build for previewing the campaign wizard pages
   /// (WIZARD=true HOR=true WIZARD_PAGE=<1-7>).
   static WizardState _horDemoWizard() {
@@ -270,6 +324,12 @@ class _PreviewApp extends StatelessWidget {
       if (const bool.fromEnvironment('LEGACY') && wizardPage > 0) {
         return NewCharacterWizard(
             initialState: _legacyDemoWizard(), initialPage: wizardPage - 1);
+      }
+      // NINGYO=true WIZARD_PAGE=<1-7>: a ningyo Mistsinger in flight
+      // (Core p. 306 alterations; Hand of Secrets p. 91).
+      if (const bool.fromEnvironment('NINGYO') && wizardPage > 0) {
+        return NewCharacterWizard(
+            initialState: _ningyoDemoWizard(), initialPage: wizardPage - 1);
       }
       return const NewCharacterWizard();
     }

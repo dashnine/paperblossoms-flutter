@@ -313,7 +313,10 @@ class NpcTemplate {
   final String name;
   final int crCombat;
   final int crIntrigue;
-  final String ring;
+
+  /// Rings the template raises by 1 each (data: `rings`, or the single
+  /// `ring` of the Core templates).
+  final List<String> rings;
   final Map<String, int> skillGroups;
   final List<NpcTrait> suggestedAdvantages;
   final List<NpcTrait> suggestedDisadvantages;
@@ -322,13 +325,17 @@ class NpcTemplate {
   final List<String> defaultTechniques;
   final List<String> demeanorOptions;
   final String defaultDemeanor;
+
+  /// A gear instruction the template carries ("add a yumi and quiver, remove
+  /// any sword"); added to the NPC's other gear as a note for the GM.
+  final String equipmentNote;
   final Reference reference;
 
   const NpcTemplate({
     this.name = '',
     this.crCombat = 0,
     this.crIntrigue = 0,
-    this.ring = '',
+    this.rings = const [],
     this.skillGroups = const {},
     this.suggestedAdvantages = const [],
     this.suggestedDisadvantages = const [],
@@ -337,6 +344,7 @@ class NpcTemplate {
     this.defaultTechniques = const [],
     this.demeanorOptions = const [],
     this.defaultDemeanor = '',
+    this.equipmentNote = '',
     this.reference = const Reference(),
   });
 
@@ -344,7 +352,10 @@ class NpcTemplate {
       : name = json['name']?.toString() ?? '',
         crCombat = json['conflict_rank']?['combat'] ?? 0,
         crIntrigue = json['conflict_rank']?['intrigue'] ?? 0,
-        ring = json['ring']?.toString() ?? '',
+        rings = [
+          for (final r in json['rings'] ?? [json['ring'] ?? ''])
+            if (r.toString().isNotEmpty) r.toString()
+        ],
         skillGroups = {
           for (final e in (json['skill_groups'] as Map? ?? {}).entries)
             e.key.toString(): (e.value as num?)?.toInt() ?? 0
@@ -364,5 +375,6 @@ class NpcTemplate {
             List<String>.from(json['techniques']?['default'] ?? []),
         demeanorOptions = List<String>.from(json['demeanor_options'] ?? []),
         defaultDemeanor = json['default_demeanor']?.toString() ?? '',
+        equipmentNote = json['equipment_note']?.toString() ?? '',
         reference = Reference.fromJson(json['reference'] ?? {});
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperblossoms/character.dart';
 import 'package:paperblossoms/game_data.dart';
+import 'package:paperblossoms/game_data_models.dart';
 import 'package:paperblossoms/rules_constants.dart';
 import 'package:paperblossoms/wizard/wizard_state.dart';
 
@@ -324,6 +325,355 @@ void main() {
       wizard.setCharacterType(characterTypeRonin);
       expect(wizard.takeLegacy, isFalse);
       expect(wizard.legacy, '');
+    });
+  });
+
+  group('starting technique sets and outfit bundles', () {
+    School schoolNamed(String name) => gameData.schoolByName(name)!;
+
+    test('a lone subcategory set is a choice, not a fixed technique', () {
+      // Isawa Tensai (Fire) lists the bare group "Fire Invocations".
+      final wizard = WizardState()..clan = 'Phoenix';
+      final school = schoolNamed('Isawa Tensai School (Fire)');
+      final set = school.startingTechniques.first;
+      expect(set.options, ['Fire Invocations']);
+      expect(wizard.fixedTechniqueOf(set), isNull);
+      final options = wizard.expandTechniqueOptions(set);
+      expect(options.length, greaterThan(1));
+      for (final name in options) {
+        final tech = gameData.techniqueByName(name)!;
+        expect(tech.subcategory, 'Fire Invocations');
+        expect(tech.rank, 1);
+      }
+      // 1 invocation + 2 rituals + 2 shūji, all open picks.
+      expect(wizard.initialTechChoices(school), ['', '', '', '', '']);
+    });
+
+    test('a one-option named technique or pattern stays fixed', () {
+      final wizard = WizardState();
+      const named = ChoiceSet(size: 1, options: ['Skulk']);
+      expect(wizard.fixedTechniqueOf(named), 'Skulk');
+      const pattern = ChoiceSet(size: 1, options: ['Kakita Pattern']);
+      expect(wizard.fixedTechniqueOf(pattern), 'Kakita Pattern');
+      const choice = ChoiceSet(size: 1, options: ['Skulk', 'Cadence']);
+      expect(wizard.fixedTechniqueOf(choice), isNull);
+      expect(
+          wizard.initialTechChoices(schoolNamed('Hida Defender School')),
+          hasLength(2));
+    });
+
+    test('a set that expands to nothing takes no slot', () {
+      final wizard = WizardState();
+      // No rank-1 technique exists in this subcategory.
+      const empty = ChoiceSet(size: 1, options: ['Nonhuman Kata']);
+      final hasRank1 = gameData
+          .techniquesByGroup('Nonhuman Kata', minRank: 1, maxRank: 1)
+          .isNotEmpty;
+      expect(wizard.techniqueSlotsOf(empty), hasRank1 ? 1 : 0);
+      const none = ChoiceSet(size: 2, options: []);
+      expect(wizard.techniqueSlotsOf(none), 0);
+      expect(wizard.fixedTechniqueOf(none), isNull);
+    });
+
+    test('a clan-restricted technique is offered only to that clan', () {
+      const set = ChoiceSet(size: 1, options: ['Water Invocations']);
+      expect(gameData.techniqueByName('Ancestral Army')!.restriction, 'Lion');
+      expect(
+          (WizardState()..clan = 'Phoenix').expandTechniqueOptions(set),
+          isNot(contains('Ancestral Army')));
+      expect(WizardState().expandTechniqueOptions(set),
+          isNot(contains('Ancestral Army')));
+      expect((WizardState()..clan = 'Lion').expandTechniqueOptions(set),
+          contains('Ancestral Army'));
+      // A named option is never filtered.
+      const named = ChoiceSet(size: 1, options: ['Ancestral Army']);
+      expect(WizardState().fixedTechniqueOf(named), 'Ancestral Army');
+    });
+
+    test('every outfit bundle component is a real item', () {
+      for (final entry in WizardState.outfitBundles.entries) {
+        for (final name in entry.value) {
+          expect(
+              gameData.weaponByName(name) != null ||
+                  gameData.armorByName(name) != null ||
+                  gameData.personalEffectByName(name) != null,
+              isTrue,
+              reason: '${entry.key}: $name');
+        }
+      }
+      expect(WizardState.outfitItemNames('Katana'), ['Katana']);
+    });
+
+    test('Student of the Talon\'s bow bundle yields the listed items', () {
+      const bundle = 'Yumi and quiver of arrows with three special arrows';
+      final school = schoolNamed('Student of the Talon');
+      final wizard = WizardState()
+        ..characterType = characterTypeRonin
+        ..school = school.name
+        ..equipChoices = [bundle]
+        ..personalName = 'Taka';
+      wizard.assemble();
+      final names = [for (final item in character.equipment) item.name];
+      expect(
+          names,
+          containsAll([
+            'Yumi',
+            'Quiver of Arrows',
+            'Armor-Piercing [Arrow]',
+            'Flesh-Cutter [Arrow]',
+            'Humming-Bulb [Arrow]',
+          ]));
+      expect(names, isNot(contains(bundle)));
+      // Real rows, not bare placeholders: each arrow carries its book data.
+      final arrow = character.equipment
+          .firstWhere((item) => item.name == 'Flesh-Cutter [Arrow]');
+      expect(gameData.personalEffectByName(arrow.name), isNotNull);
+    });
+  });
+
+  group('Hand of Secrets heritage table (p. 96)', () {
+    // hidaBuild without a heritage: honor 50, glory 49, status 30.
+    WizardState hos(String ancestor) => hidaBuild()
+      ..replacementRings = ['Fire', '']
+      ..heritageSource = 'HoS'
+      ..ancestor1 = ancestor
+      ..chosenAncestor = 1;
+
+    /// A skill's rank in the same build with no heritage at all.
+    int baseline(String skill) =>
+        (hidaBuild()..replacementRings = ['Fire', '']).calcSkills().skills[
+            skill] ??
+        0;
+
+    test('the table is offered, and every row has a working effect', () {
+      expect(heritageSources.last, 'HoS');
+      final rows = gameData.heritagesBySource('HoS');
+      expect([for (final r in rows) r.result], [
+        'Legacy of the Scorpion',
+        'Tragic Romance',
+        'Earned a Life Debt',
+        'Shadowy Enforcer',
+        'Junshin',
+        'Traitor',
+        'Shadow Branded',
+      ]);
+      for (final row in rows) {
+        expect(WizardState.effectKindOf(row), isNot(HeritageEffectKind.none),
+            reason: row.result);
+        for (final grant in row.otherEffects.grants) {
+          expect(gameData.advDisadvByName(grant), isNotNull, reason: grant);
+        }
+        if (row.otherEffects.technique.isNotEmpty) {
+          expect(gameData.techniqueByName(row.otherEffects.technique),
+              isNotNull);
+        }
+      }
+      // The older tables carry no data-driven grants.
+      expect(
+          gameData.heritageEntries
+              .where((h) => h.source != 'HoS')
+              .every((h) => h.otherEffects.grants.isEmpty),
+          isTrue);
+    });
+
+    test('Legacy of the Scorpion: status +3 and Blessed Lineage, once', () {
+      // hidaBuild already holds Blessed Lineage: no second copy.
+      final wizard = hos('Legacy of the Scorpion');
+      expect(wizard.heritageKind, HeritageEffectKind.grant);
+      expect(wizard.heritageProblem, isNull);
+      wizard.assemble();
+      expect(character.status, 33);
+      expect(character.heritage, 'Legacy of the Scorpion');
+      expect(character.advDisadv.where((t) => t == 'Blessed Lineage'),
+          hasLength(1));
+    });
+
+    test('Tragic Romance: honor +3, glory +3 and one plain item', () {
+      final wizard = hos('Tragic Romance')..q18Secondary = 'Tessen';
+      expect(wizard.heritageKind, HeritageEffectKind.itemChoice);
+      wizard.assemble();
+      expect(character.honor, 53);
+      expect(character.glory, 52);
+      final tessen =
+          character.equipment.where((i) => i.name == 'Tessen').toList();
+      expect(tessen, hasLength(1));
+      expect(tessen.single.qualities,
+          gameData.weaponByName('Tessen')!.qualities);
+    });
+
+    test('Earned a Life Debt: glory -3 and Support of [One Group]', () {
+      final wizard = hos('Earned a Life Debt');
+      wizard.assemble();
+      expect(character.glory, 46);
+      expect(character.advDisadv, contains('Support of [One Group]'));
+    });
+
+    test('Shadowy Enforcer teaches Skulk when the school did not', () {
+      // A stale skill pick (made while another school held Skulk) is ignored.
+      final wizard = hos('Shadowy Enforcer')..q18OtherEffects = 'Fitness';
+      expect(wizard.heritageKind, HeritageEffectKind.techniqueOrSkill);
+      expect(wizard.heritageTechniqueHeld, isFalse);
+      expect(wizard.heritageProblem, isNull);
+      wizard.assemble();
+      expect(character.glory, 44);
+      expect(character.techniques.where((t) => t == 'Skulk'), hasLength(1));
+      expect(character.baseSkills['Fitness'], baseline('Fitness'));
+    });
+
+    test('Shadowy Enforcer gives a skill when Skulk is a starting technique',
+        () {
+      final wizard = hos('Shadowy Enforcer')
+        ..techChoices = ['Skulk', 'Striking as Earth'];
+      expect(wizard.heritageTechniqueHeld, isTrue);
+      expect(wizard.heritageProblem, 'skill');
+      expect(wizard.heritageEffectOptions(), ['Fitness', 'Skulduggery']);
+      wizard.q18OtherEffects = 'Skulduggery';
+      expect(wizard.heritageProblem, isNull);
+      wizard.assemble();
+      expect(character.techniques.where((t) => t == 'Skulk'), hasLength(1));
+      expect(baseline('Skulduggery'), 0);
+      expect(character.baseSkills['Skulduggery'], 1);
+    });
+
+    test('Junshin: honor +5, glory -3, Famously Honest and an unheld skill',
+        () {
+      final wizard = hos('Junshin');
+      expect(wizard.heritageKind, HeritageEffectKind.unheldSkill);
+      expect(wizard.heritageProblem, 'skill');
+      wizard.q18OtherEffects = 'Fitness'; // a school skill: has a rank
+      expect(wizard.heritageProblem, 'unheld');
+      wizard.q18OtherEffects = 'Games';
+      expect(wizard.heritageProblem, isNull);
+      wizard.assemble();
+      expect(character.honor, 55);
+      expect(character.glory, 46);
+      expect(character.advDisadv, contains('Famously Honest'));
+      expect(character.baseSkills['Games'], 1);
+    });
+
+    test('Traitor: honor -3, glory -3 and a rolled skill', () {
+      final wizard = hos('Traitor')..q18OtherEffects = 'Tactics';
+      expect(wizard.heritageKind, HeritageEffectKind.skill);
+      expect(wizard.heritageEffectOptions(),
+          ['Tactics', 'Government', 'Performance', 'Skulduggery']);
+      wizard.assemble();
+      expect(character.honor, 47);
+      expect(character.glory, 46);
+      expect(character.baseSkills['Tactics'], baseline('Tactics') + 1);
+    });
+
+    test('Shadow Branded, brand declined: glory -5 and the two traits', () {
+      final wizard = hos('Shadow Branded');
+      expect(wizard.heritageKind, HeritageEffectKind.shadowBrand);
+      expect(wizard.heritageBrandAccepted, isFalse);
+      expect(wizard.heritageProblem, isNull);
+      wizard.assemble();
+      expect(character.honor, 50);
+      expect(character.glory, 44);
+      expect(character.advDisadv,
+          containsAll(['Sixth Sense', 'Cognitive Lapses']));
+      expect(character.shadowBrand, isFalse);
+      expect(character.techniques,
+          ["Lord Hida's Grip", 'Striking as Earth']);
+    });
+
+    test('Shadow Branded, brand accepted: honor -3, glory -8 in all, the '
+        'brand and its free inversion', () {
+      final wizard = hos('Shadow Branded')
+        ..q18OtherEffects = heritageEffectShadowBrand;
+      expect(wizard.heritageBrandAccepted, isTrue);
+      expect(wizard.heritageProblem, 'inversion');
+      expect(wizard.heritageInversionOptions(),
+          containsAll(['Meld into Shadow', 'One within the Void']));
+      wizard.q18Secondary = 'Meld into Shadow';
+      expect(wizard.heritageProblem, isNull);
+      wizard.assemble();
+      expect(character.honor, 47);
+      expect(character.glory, 41);
+      expect(character.shadowBrand, isTrue);
+      expect(character.techniques.last, 'Meld into Shadow');
+      expect(character.advDisadv,
+          containsAll(['Sixth Sense', 'Cognitive Lapses']));
+      // A creation inversion: no advance row, no XP.
+      expect(character.advanceStack, isEmpty);
+    });
+
+    test('an inversion the school already taught is not offered again', () {
+      final wizard = hos('Shadow Branded')
+        ..techChoices = ['One within the Void'];
+      expect(wizard.heritageInversionOptions(),
+          isNot(contains('One within the Void')));
+    });
+
+    test('a free inversion later taken as a starting technique must be '
+        'chosen again', () {
+      // Accept the brand and pick Whispered Blade, then go back to page 2
+      // and take Whispered Blade as the school's starting inversion.
+      final wizard = hos('Shadow Branded')
+        ..q18OtherEffects = heritageEffectShadowBrand
+        ..q18Secondary = 'Whispered Blade';
+      expect(wizard.heritageProblem, isNull);
+      wizard.techChoices = ['Whispered Blade'];
+      expect(wizard.heritageProblem, 'inversion');
+      wizard.q18Secondary = 'Meld into Shadow';
+      expect(wizard.heritageProblem, isNull);
+      wizard.assemble();
+      expect(character.techniques, ['Whispered Blade', 'Meld into Shadow']);
+    });
+
+    test('a ring exchange does not outlive its heritage', () {
+      final wizard = hidaBuild()
+        ..ancestor1 = 'Mark of the Elements'
+        ..chosenAncestor = 1
+        ..q18OtherEffects = 'Ring Exchange'
+        ..q18Special1 = 'Air'
+        ..q18Special2 = 'Water';
+      expect(wizard.rawRings()[ringAir], 2);
+      // The Legacy option, or a type with no heritage roll, drops it.
+      wizard.takeLegacy = true;
+      expect(wizard.rawRings()[ringAir], 1);
+      wizard
+        ..takeLegacy = false
+        ..setCharacterType(characterTypeNingyo);
+      final rings = wizard.rawRings();
+      expect(rings[ringAir], 1);
+      // Unicorn lands (+1 Water) and no -1 from the stale exchange.
+      expect(rings[ringWater], 3);
+      wizard.setCharacterType(characterTypeRonin);
+      expect(wizard.rawRings()[ringAir], 1);
+    });
+
+    test('the brand answer dies with the heritage that offered it', () {
+      // Another ancestor, the Legacy option, or Heroes of Rokugan: a stale
+      // "accepted" answer brands no one and costs nothing.
+      final other = hos('Traitor')
+        ..q18OtherEffects = heritageEffectShadowBrand
+        ..q18Secondary = 'Meld into Shadow';
+      expect(other.heritageBrandAccepted, isFalse);
+      other.assemble();
+      expect(character.shadowBrand, isFalse);
+      expect(character.honor, 47);
+      expect(character.techniques, isNot(contains('Meld into Shadow')));
+
+      final legacy = hos('Shadow Branded')
+        ..q18OtherEffects = heritageEffectShadowBrand
+        ..q18Secondary = 'Meld into Shadow'
+        ..takeLegacy = true
+        ..legacy = 'Heroic Life';
+      expect(legacy.heritageBrandAccepted, isFalse);
+      legacy.assemble();
+      expect(character.shadowBrand, isFalse);
+      expect(character.honor, 50);
+
+      final campaign = hidaBuild()
+        ..horMode = true
+        ..ancestor1 = gameData.hor.heritage.first.result
+        ..chosenAncestor = 1
+        ..q18OtherEffects = heritageEffectShadowBrand
+        ..q18Secondary = 'Meld into Shadow';
+      expect(campaign.heritageBrandAccepted, isFalse);
+      campaign.assemble();
+      expect(character.shadowBrand, isFalse);
     });
   });
 }

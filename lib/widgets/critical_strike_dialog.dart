@@ -28,12 +28,19 @@ class CritStrikeResult {
 /// Fitness check result in, Table 6-6 row out, then applies the row —
 /// conditions onto the tracker and (for severity 7-11) a scar adversity
 /// chosen from the game data onto the trait list.
-Future<void> criticalStrikeFlow(BuildContext context) async {
+///
+/// [initialSeverity] pre-fills the severity (losing a shadow brand inflicts
+/// 10 + the inversions lost). [onResult], when given, receives the result
+/// line in place of the closing snackbar, so a caller can report what
+/// caused the strike and offer its own Undo. Returns whether a strike was
+/// applied (false on Cancel).
+Future<bool> criticalStrikeFlow(BuildContext context,
+    {int initialSeverity = 0, void Function(String result)? onResult}) async {
   final result = await showDialog<CritStrikeResult>(
     context: context,
-    builder: (context) => const _CritStrikeDialog(),
+    builder: (context) => _CritStrikeDialog(initialSeverity: initialSeverity),
   );
-  if (result == null) return;
+  if (result == null) return false;
 
   final band = critBand(result.finalSeverity);
   var changed = false;
@@ -76,21 +83,28 @@ Future<void> criticalStrikeFlow(BuildContext context) async {
 
   if (changed) character.touch();
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(context.l10n.severityResult(
-            result.finalSeverity, trData(band.name), trData(band.effect)))));
+    final text = context.l10n.severityResult(
+        result.finalSeverity, trData(band.name), trData(band.effect));
+    if (onResult != null) {
+      onResult(text);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    }
   }
+  return true;
 }
 
 class _CritStrikeDialog extends StatefulWidget {
-  const _CritStrikeDialog();
+  final int initialSeverity;
+
+  const _CritStrikeDialog({this.initialSeverity = 0});
 
   @override
   State<_CritStrikeDialog> createState() => _CritStrikeDialogState();
 }
 
 class _CritStrikeDialogState extends State<_CritStrikeDialog> {
-  int _severity = 0;
+  late int _severity = widget.initialSeverity;
   bool _razorEdged = false;
   String _resistRing = gameData.ringNames().first;
   bool _checkSucceeded = false;

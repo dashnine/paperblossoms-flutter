@@ -29,7 +29,7 @@ NpcDerived derivedFromRings(String type, Map<String, int> rings) {
 ///
 /// The book (Core p. 311) only specifies conflict-rank, ring, skill,
 /// trait, technique, and demeanor changes; it says nothing about derived
-/// attributes. We nudge them by the PC-formula delta of the +1 ring
+/// attributes. We nudge them by the PC-formula delta of the +1 ring(s)
 /// (adversaries ×2, minions ×1, matching [derivedFromRings]) so a Warrior's
 /// +1 Fire is felt in endurance — printed base values stay authoritative,
 /// never recomputed wholesale. Non-numeric printed values ("∞") are left
@@ -47,8 +47,8 @@ Npc applyTemplate(
   out.crIntrigue += template.crIntrigue;
 
   final oldRings = Map<String, int>.from(out.rings);
-  if (template.ring.isNotEmpty) {
-    out.rings[template.ring] = (out.rings[template.ring] ?? 0) + 1;
+  for (final ring in template.rings) {
+    out.rings[ring] = (out.rings[ring] ?? 0) + 1;
   }
   _applyDerivedDelta(out, oldRings);
 
@@ -67,6 +67,11 @@ Npc applyTemplate(
     if (!out.disadvantages.any((x) => x.name == d.name)) {
       out.disadvantages.add(d);
     }
+  }
+
+  if (template.equipmentNote.isNotEmpty &&
+      !out.gearOther.contains(template.equipmentNote)) {
+    out.gearOther.add(template.equipmentNote);
   }
 
   out.appliedTemplates = [...npc.appliedTemplates, template.name];

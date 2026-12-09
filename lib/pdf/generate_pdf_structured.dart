@@ -396,9 +396,11 @@ Future<Uint8List> buildStructuredSheet({
       // ---- Abilities (full-width lines read poorly on landscape) ----
       if (abilityList.isNotEmpty) boxedHeader(l10n.abilitiesSection),
       if (landscape)
-        ...nUp([for (final ability in abilityList) entryBlock(ability, '')])
+        ...nUp([
+          for (final ability in abilityList) abilityBlock(c, ability, l10n)
+        ])
       else
-        for (final ability in abilityList) entryBlock(ability, ''),
+        for (final ability in abilityList) abilityBlock(c, ability, l10n),
 
       // ---- Skills, in columns by group ----
       if (skillColumns.isNotEmpty) boxedHeader(l10n.skillsSection),
@@ -428,7 +430,10 @@ Future<Uint8List> buildStructuredSheet({
         ),
         ...nUp([
           for (final name in group.value)
-            entryBlock(name, techniqueMeta(name, l10n)),
+            entryBlock(
+                name,
+                techniqueMeta(name, l10n,
+                    mistsong: sheetMistsongs(c).contains(name))),
         ], columns: entryColumns),
       ],
 

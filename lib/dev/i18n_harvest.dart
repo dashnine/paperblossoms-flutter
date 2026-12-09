@@ -146,6 +146,10 @@ Set<String> translatableDataStrings() {
       ...template.suggestedDisadvantages
     ]) {
       add(trait.name);
+      // Template traits may use groups and types no sample does
+      // (Hand of Secrets p. 148: "Any", Infamy, Curse, Flaw).
+      addAll(trait.groups);
+      addAll(trait.types);
     }
   }
 
@@ -170,7 +174,7 @@ Set<String> translatableDataStrings() {
   }
   addAll(universalTechniqueCategories);
   addAll([characterTypeSamurai, characterTypeRonin, 'Peasant',
-      characterTypeGaijin]);
+      characterTypeGaijin, characterTypeNingyo]);
   addAll(['skill', 'skill group', 'technique', 'technique group']);
   addAll([trackCurriculum, trackTitle, 'Free']);
   addAll([
@@ -178,7 +182,13 @@ Set<String> translatableDataStrings() {
     advanceTypeRing,
     advanceTypeTechnique,
     advanceTypeAdvantage,
+    advanceTypeLostTechnique,
   ]);
+  // The shadow brand: a pseudo-ability and the track of its free inversion
+  // (one string), and the track of a lost creation technique.
+  addAll([abilityShadowBrand, trackStartingTechnique]);
+  // The track of a Mistsinger's free Water invocations.
+  add(trackMistsong);
   addAll([itemTypeWeapon, itemTypeArmor, itemTypePersonalEffect]);
 
   out.remove('any');

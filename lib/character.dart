@@ -80,6 +80,10 @@ class Character extends ChangeNotifier {
   /// true so stock save files stay byte-identical.
   bool hor = false;
 
+  /// Bears a shadow brand (Hand of Secrets p. 106): may buy inversions and
+  /// suffers the Unstable Imprint. Serialized only when true.
+  bool shadowBrand = false;
+
   /// When true, the rarely-changing identity fields (name, family, ninjō,
   /// giri) are read-only in the editor so they can't be edited accidentally.
   bool identityLocked = false;
@@ -177,6 +181,7 @@ class Character extends ChangeNotifier {
     bonds = [];
     portraitB64 = '';
     hor = false;
+    shadowBrand = false;
     identityLocked = false;
     dirty = false;
     notifyListeners();
@@ -218,6 +223,7 @@ class Character extends ChangeNotifier {
     bonds = [for (final b in json['bonds'] ?? []) CharacterBond.fromJson(b)];
     portraitB64 = json['portrait'] ?? '';
     hor = json['hor'] ?? false;
+    shadowBrand = json['shadow_brand'] ?? false;
     // A freshly loaded character always starts locked so its identity fields
     // can't be edited by accident; the user unlocks per-session via
     // IdentityLockButton. The persisted `identity_locked` is intentionally
@@ -261,6 +267,7 @@ class Character extends ChangeNotifier {
         if (bonusCurriculumSkills.isNotEmpty)
           'bonus_curriculum_skills': bonusCurriculumSkills,
         if (hor) 'hor': true,
+        if (shadowBrand) 'shadow_brand': true,
         'identity_locked': identityLocked,
       };
 }

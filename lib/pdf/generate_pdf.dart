@@ -183,7 +183,7 @@ Future<Uint8List> buildMinimalistSheet({
 
       // ---- Abilities ----
       if (abilityList.isNotEmpty) header(l10n.abilitiesSection),
-      for (final ability in abilityList) entryBlock(ability, ''),
+      for (final ability in abilityList) abilityBlock(c, ability, l10n),
 
       // ---- Skills ----
       if (showSkills) ...[
@@ -219,7 +219,10 @@ Future<Uint8List> buildMinimalistSheet({
                   color: pdfAccent)),
         ),
         for (final name in group.value)
-          entryBlock(name, techniqueMeta(name, l10n)),
+          entryBlock(
+              name,
+              techniqueMeta(name, l10n,
+                  mistsong: sheetMistsongs(c).contains(name))),
       ],
 
       // ---- Traits ----

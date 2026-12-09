@@ -275,7 +275,7 @@ class _NpcQuickBuildPageState extends State<NpcQuickBuildPage> {
                   '${l10n.npcCombatRank} +${template.crCombat}',
                 if (template.crIntrigue != 0)
                   '${l10n.npcIntrigueRank} +${template.crIntrigue}',
-                if (template.ring.isNotEmpty) '+1 ${trData(template.ring)}',
+                for (final ring in template.rings) '+1 ${trData(ring)}',
                 for (final e in template.skillGroups.entries)
                   '${trData(e.key)} +${e.value}',
               ].join(' · '),

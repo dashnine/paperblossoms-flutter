@@ -1255,6 +1255,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chooseStartingTechnique => 'Wähle eine Anfangstechnik';
 
   @override
+  String chooseTechniqueFrom(String group) {
+    return 'Wähle eine Anfangstechnik: $group';
+  }
+
+  @override
   String get startingOutfit => 'Anfangsausrüstung';
 
   @override
@@ -2199,7 +2204,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get npcLibrarySubtitle =>
-      'Beispiel-NSC aus Kapitel 8 des Grundregelwerks, Schnellbau mit Vorlagen und eigene NSC';
+      'Beispiel-NSC, Schnellbau mit Vorlagen und eigene NSC';
 
   @override
   String get encountersTitle => 'Begegnungen';
@@ -2349,7 +2354,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get npcChooseBase => 'Basis-NSC wählen…';
 
   @override
-  String get npcTemplatesLabel => 'Vorlagen (Core S. 311)';
+  String get npcTemplatesLabel => 'Vorlagen';
 
   @override
   String get npcSuggestedAdv => 'Vorgeschlagene Vorzüge (0–2 hinzufügen)';
@@ -2613,4 +2618,406 @@ class AppLocalizationsDe extends AppLocalizations {
   String pricedTraitBody(int cost) {
     return 'Im Spiel für $cost EP gekauft. Es gehört zu keinem Lehrplan und zählt daher zur Hälfte für die gewählte Laufbahn (Lehrplan oder Titel).';
   }
+
+  @override
+  String get shadowBrandSection => 'Schattenmal';
+
+  @override
+  String get moreActions => 'Mehr';
+
+  @override
+  String get shadowBrandGainTitle => 'Schattenmal erhalten?';
+
+  @override
+  String shadowBrandGainBody(int xp) {
+    return 'Du lernst eine Inversion des Rangs 1 kostenlos und kannst weitere mit EP kaufen (je $xp EP, bis zu deinem Schulrang). Solange du das Mal trägst, löst Kompromittiert-Werden eine zufällige dir bekannte Inversion aus. Verlierst du das Mal, verlierst du alle Inversionen und erleidest einen kritischen Treffer.';
+  }
+
+  @override
+  String get shadowBrandGainNoFree =>
+      'Du kennst bereits jede Inversion des Rangs 1; es gibt keine kostenlose mehr zu lernen.';
+
+  @override
+  String get shadowBrandPreviousHint =>
+      'Dieser Charakter hat schon einmal ein Mal getragen. Stelle es mit den verlorenen Inversionen wieder her oder beginne ein neues Mal mit einer neuen kostenlosen Inversion (verlorene bleiben verloren und lassen sich weiterhin einzeln wiederherstellen).';
+
+  @override
+  String get chooseInversion => 'Inversion wählen';
+
+  @override
+  String get newBrand => 'Neues Mal';
+
+  @override
+  String get gainBrand => 'Mal erhalten';
+
+  @override
+  String get restorePreviousBrand => 'Früheres Mal wiederherstellen';
+
+  @override
+  String get freeInversionTitle => 'Kostenlose Inversion (Rang 1)';
+
+  @override
+  String shadowBrandGained(String name) {
+    return 'Schattenmal erhalten. Gelernt: $name.';
+  }
+
+  @override
+  String get shadowBrandGainedNoInversion => 'Schattenmal erhalten.';
+
+  @override
+  String brandCardRank(int rank, int xp) {
+    return 'Inversionen bis Rang $rank können gekauft werden (je $xp EP).';
+  }
+
+  @override
+  String get brandCardImprint =>
+      'Wirst du kompromittiert, tritt eine zufällige dir bekannte Inversion mit Stärke 3 ein.';
+
+  @override
+  String inversionsKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Inversionen bekannt',
+      one: '1 Inversion bekannt',
+      zero: 'Keine Inversion bekannt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get buyInversion => 'Inversion kaufen';
+
+  @override
+  String get loseBrandMenu => 'Mal verlieren…';
+
+  @override
+  String get loseBrandTitle => 'Schattenmal verlieren?';
+
+  @override
+  String get brandLostInPlay => 'Im Spiel verloren';
+
+  @override
+  String brandLostInPlayDetail(int count, int severity) {
+    return 'Du verlierst alle dir bekannten Inversionen ($count) und erleidest einen kritischen Treffer mit Schweregrad $severity. Ausgegebene EP bleiben erhalten; jede Inversion kann später wiederhergestellt werden.';
+  }
+
+  @override
+  String get brandWaived => 'SL erlässt die Strafe';
+
+  @override
+  String get brandWaivedDetail =>
+      'Entfernt das Mal, die Inversionen bleiben. Kein kritischer Treffer.';
+
+  @override
+  String get brandMistake => 'Versehentlich hinzugefügt';
+
+  @override
+  String get brandMistakeDetail =>
+      'Entfernt das Mal und seine kostenlose Inversion. Mit EP gekaufte Inversionen bleiben in der Steigerungsliste.';
+
+  @override
+  String get removeBrand => 'Mal entfernen';
+
+  @override
+  String get brandRemovedKept => 'Schattenmal entfernt. Inversionen behalten.';
+
+  @override
+  String get brandRemoved => 'Schattenmal entfernt.';
+
+  @override
+  String get brandLost => 'Schattenmal verloren.';
+
+  @override
+  String brandLostCritSkipped(int severity) {
+    return 'Schattenmal verloren. Kritischer Treffer (Schweregrad $severity) nicht angewendet.';
+  }
+
+  @override
+  String get restoreLost => 'Wiederherstellen';
+
+  @override
+  String lostRestored(Object name) {
+    return 'Wiederhergestellt: $name.';
+  }
+
+  @override
+  String brandRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Schattenmal mit $count Inversionen wiederhergestellt.',
+      one: 'Schattenmal mit 1 Inversion wiederhergestellt.',
+      zero: 'Schattenmal wiederhergestellt.',
+    );
+    return '$_temp0 Zustände oder Narben des kritischen Treffers werden nicht entfernt.';
+  }
+
+  @override
+  String brandRestoredSkipped(String names) {
+    return 'Bereits wieder bekannt, nicht wiederhergestellt: $names. Nutze Wiederherstellen in der Zeile, um den späteren Kauf durch das Original zu ersetzen.';
+  }
+
+  @override
+  String restoreRebuyTitle(String name) {
+    return '$name wiederherstellen?';
+  }
+
+  @override
+  String restoreRebuyBody(String name, int cost) {
+    return '$name wurde erneut für $cost EP gekauft. Das Wiederherstellen des Originals entfernt diesen späteren Kauf und erstattet seine EP.';
+  }
+
+  @override
+  String get rebuyLostWarning =>
+      'Du hast diese Technik früher verloren. Lieber in der Steigerungsliste wiederherstellen, statt erneut zu zahlen?';
+
+  @override
+  String get imprintTitle => 'Instabile Prägung';
+
+  @override
+  String get imprintBanner =>
+      'Instabile Prägung: Eine zufällige dir bekannte Inversion tritt mit Stärke 3 ein.';
+
+  @override
+  String get imprintNone =>
+      'Instabile Prägung: Du kennst keine Inversion, also geschieht nichts.';
+
+  @override
+  String imprintResult(String name) {
+    return 'Instabile Prägung: $name tritt mit Stärke 3 ein.';
+  }
+
+  @override
+  String imprintRolled(int roll, int count) {
+    return '$roll von $count gewürfelt';
+  }
+
+  @override
+  String get imprintOwnDie => 'Du würfelst selbst? Tippe auf das Ergebnis.';
+
+  @override
+  String get roll => 'Würfeln';
+
+  @override
+  String get rollAgain => 'Neu würfeln';
+
+  @override
+  String creditFull(int rank) {
+    return 'Zählt voll für Schulrang $rank.';
+  }
+
+  @override
+  String creditHalf(int xp, int rank) {
+    return 'Zählt $xp EP für Schulrang $rank (nicht in deinem Lehrplan).';
+  }
+
+  @override
+  String creditTitleFull(String title) {
+    return 'Zählt voll für $title.';
+  }
+
+  @override
+  String creditTitleHalf(int xp, String title) {
+    return 'Zählt $xp EP für $title (nicht auf dessen Liste).';
+  }
+
+  @override
+  String get creditNoTitle =>
+      'Kein Titel in Arbeit: Diese EP zählen weder für einen Titel noch für den Schulrang.';
+
+  @override
+  String progressRemoveTitle(String name) {
+    return '$name entfernen?';
+  }
+
+  @override
+  String progressRefund(int xp) {
+    return 'Erstattet $xp EP.';
+  }
+
+  @override
+  String progressRankChange(int from, int to) {
+    return 'Schulrang $from → $to.';
+  }
+
+  @override
+  String progressTitleReopens(String title, int xp, int total) {
+    return '$title wird wieder geöffnet ($xp von $total EP); die Fähigkeit ruht bis zum Abschluss.';
+  }
+
+  @override
+  String get shadowBrandSummary =>
+      'Inversionen können mit EP gekauft werden. Beim Kompromittiert-Werden tritt eine zufällige bekannte Inversion mit Stärke 3 ein. Geht das Mal verloren, gehen alle Inversionen verloren und du erleidest einen kritischen Treffer mit Schweregrad 10 + Anzahl der verlorenen Inversionen.';
+
+  @override
+  String awardAmount(String attribute, String amount) {
+    return '$attribute $amount';
+  }
+
+  @override
+  String awardToMin(String award, int n) {
+    return '$award, mindestens auf $n';
+  }
+
+  @override
+  String awardToMax(String award, int n) {
+    return '$award, höchstens bis $n';
+  }
+
+  @override
+  String awardBetween(String award, int low, int high) {
+    return '$award, zwischen $low und $high';
+  }
+
+  @override
+  String awardSetTo(String attribute, int n) {
+    return '$attribute auf $n gesetzt';
+  }
+
+  @override
+  String titleAwardLabel(String awards) {
+    return 'Belohnung: $awards';
+  }
+
+  @override
+  String titleAddedName(String title) {
+    return 'Titel hinzugefügt: $title.';
+  }
+
+  @override
+  String titleGainedTrait(String name) {
+    return 'Erhalten: $name.';
+  }
+
+  @override
+  String titleLearnedFree(String names) {
+    return 'Kostenlos gelernt: $names.';
+  }
+
+  @override
+  String get titleAwardPrompt =>
+      'Belohnung des Titels jetzt anwenden? Andernfalls stelle die Werte von Hand auf dem Charakter-Tab ein.';
+
+  @override
+  String awardChange(String attribute, int from, int to) {
+    return '$attribute $from → $to';
+  }
+
+  @override
+  String get applyAward => 'Anwenden';
+
+  @override
+  String get notNow => 'Nicht jetzt';
+
+  @override
+  String awardApplied(String changes) {
+    return 'Belohnung angewendet: $changes.';
+  }
+
+  @override
+  String get shadowBrandAlready =>
+      'Bereits mit Schattenmal: keine neue kostenlose Inversion.';
+
+  @override
+  String titleNotAdded(String title) {
+    return '$title nicht hinzugefügt: Das Schattenmal wurde nicht angenommen.';
+  }
+
+  @override
+  String get wizBrandAccept => 'Schattenmal annehmen (−3 Ehre, −3 Ruhm)';
+
+  @override
+  String get freeInversionLabel => 'Kostenlose Inversion';
+
+  @override
+  String get wizErrBrandInversion =>
+      'Wähle die kostenlose Inversion für dein Schattenmal (Frage 18).';
+
+  @override
+  String get wizErrHeritageSkill =>
+      'Wähle die Fähigkeit, die deine Herkunft gewährt (Frage 18).';
+
+  @override
+  String get wizErrHeritageUnheldSkill =>
+      'Die Fähigkeit deiner Herkunft muss eine sein, in der du keine Ränge hast (Frage 18).';
+
+  @override
+  String get wizQ1Ningyo =>
+      '1. In den Ländern welches Klans ist dein Charakter aufgewachsen?';
+
+  @override
+  String ningyoClanLine(String ring, String skill) {
+    return '+1 $ring · +1 $skill · Status nach Wahl, 20 bis 24 (Core S. 306)';
+  }
+
+  @override
+  String get wizQ2Ningyo => '2. Wer ist deine Familie?';
+
+  @override
+  String get ningyoFamilyLine =>
+      'Bauernfamilie: +1 auf einen Ring, +1 auf zwei Handelsfähigkeiten · Ruhm 25 · 10 Zeni';
+
+  @override
+  String ningyoTradeSkillN(int n) {
+    return 'Handelsfähigkeit $n';
+  }
+
+  @override
+  String get wizQ7Skipped => '7. Entfällt für diesen Charakter (Core S. 306).';
+
+  @override
+  String get wizQ18Ningyo =>
+      '18. Nach wem wurde dein Charakter benannt? (ein geerbter Gegenstand mit Seltenheit 5 oder niedriger)';
+
+  @override
+  String get inheritedItemLabel => 'Geerbter Gegenstand';
+
+  @override
+  String get wizErrNingyoRing =>
+      'Wähle den Ring, den deine Familie erhöht (Frage 2).';
+
+  @override
+  String get wizErrNingyoTradeSkills =>
+      'Wähle zwei verschiedene Handelsfähigkeiten (Frage 2).';
+
+  @override
+  String get wizErrNingyoHeirloom =>
+      'Wähle den Gegenstand, den du geerbt hast (Frage 18).';
+
+  @override
+  String get mistsongsSection => 'Nebellieder';
+
+  @override
+  String mistsongsChosen(int chosen, int allowed) {
+    return '$chosen von $allowed gelernt (eine kostenlose Wasser-Beschwörung pro Schulrang)';
+  }
+
+  @override
+  String get chooseMistsong => 'Nebellied wählen';
+
+  @override
+  String get mistsongLimitReached =>
+      'Alle Nebellieder dieses Schulrangs sind gewählt';
+
+  @override
+  String get noMistsongsYet => 'Noch kein Nebellied gewählt.';
+
+  @override
+  String get mistsongTag => 'Nebellied';
+
+  @override
+  String get mistsongUsesPerformance =>
+      'Einmal pro Szene kann ein Nebellied mit Darbietung (Wasser) statt Theologie aktiviert werden.';
+
+  @override
+  String get shadowBrandAdd => 'Hinzufügen…';
+
+  @override
+  String get shadowBrandNone =>
+      'Kein Schattenmal. Es wird von einem Kagenari-Meister oder dem Nichts verliehen (Hand of Secrets S. 107).';
+
+  @override
+  String get removeConfirmBody =>
+      'Du kannst das direkt danach rückgängig machen.';
 }

@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import 'l10n/l10n.dart';
+import 'layout.dart';
 
 /// Saves [bytes] through the system save dialog. saveFile writes the bytes
 /// itself only on iOS/Android; on desktop it returns the chosen path (and
@@ -81,6 +82,21 @@ Future<bool> confirmDialog(
     ),
   );
   return confirmed == true;
+}
+
+/// The guard every trash can on the editor tabs goes through. On a
+/// phone-width layout a delete button sits under the thumb that scrolls the
+/// list, so it asks "Remove [name]?" first; on wider layouts a mis-click is
+/// unlikely and the Undo snackbar that follows every delete is enough, so
+/// it answers true at once. [name] is already translated for display.
+Future<bool> confirmRemoveOnCompact(BuildContext context, String name) async {
+  if (!context.isCompact) return true;
+  return confirmDialog(
+    context,
+    title: context.l10n.progressRemoveTitle(name),
+    body: context.l10n.removeConfirmBody,
+    confirmLabel: context.l10n.remove,
+  );
 }
 
 /// A confirm dialog carrying one checkbox (e.g. "also remove its rules

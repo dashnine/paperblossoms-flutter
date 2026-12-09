@@ -1138,5 +1138,418 @@
             }
         ],
         "reference": { "book": "Core", "page": 327 }
+    },
+    {
+        "name": "Corrupt Firefighter",
+        "type": "minion",
+        "blurb": "Brigade commoner with real sway over the city they protect, and a hand in its organized crime.",
+        "conflict_rank": {
+            "combat": 2,
+            "intrigue": 2
+        },
+        "rings": {
+            "Air": 2,
+            "Earth": 2,
+            "Fire": 2,
+            "Water": 2,
+            "Void": 1
+        },
+        "derived": {
+            "endurance": 7,
+            "composure": 6,
+            "focus": 4,
+            "vigilance": 2
+        },
+        "social": {
+            "honor": 19,
+            "glory": 30,
+            "status": 20
+        },
+        "demeanor": "Assertive",
+        "skill_groups": {
+            "Artisan": 0,
+            "Martial": 1,
+            "Scholar": 0,
+            "Social": 1,
+            "Trade": 2
+        },
+        "advantages": [
+            {
+                "name": "Fearsome Presence",
+                "ring": "Earth",
+                "groups": ["Social"],
+                "types": ["Interpersonal"]
+            },
+            {
+                "name": "Exceptional Agility",
+                "ring": "Water",
+                "groups": ["Martial"],
+                "types": ["Physical"]
+            }
+        ],
+        "disadvantages": [
+            {
+                "name": "Fool's Avarice",
+                "ring": "Earth",
+                "groups": ["Social"],
+                "types": ["Mental"]
+            }
+        ],
+        "weapons": [
+            {
+                "name": "Tobiguchi (Firefighter's Pick)",
+                "range": "2",
+                "damage": "4",
+                "deadliness": "2",
+                "qualities": ["Durable", "Snaring"]
+            },
+            {
+                "name": "Masakari (Ax)",
+                "range": "0–1",
+                "damage": "3",
+                "deadliness": "4/6",
+                "qualities": ["Mundane"]
+            }
+        ],
+        "gear": {
+            "equipped": ["Firefighter's coat (Physical 2 / 4 vs. fire-based damage, Cumbersome)", "knife", "bells", "whistles"],
+            "other": []
+        },
+        "abilities": [
+            {
+                "name": "Firefighting Bravado",
+                "text": "The corrupt firefighter ignores damage caused by Strife results while in Dangerous terrain.",
+                "reference": {
+                    "book": "HoS",
+                    "page": 149
+                }
+            },
+            {
+                "name": "Squad Drills",
+                "text": "When a corrupt firefighter provides assistance to the Martial skill check of another character at range 0–2, that character adds one kept ring die set to a success result instead of rolling an additional die.",
+                "reference": {
+                    "book": "HoS",
+                    "page": 149
+                }
+            }
+        ],
+        "reference": {
+            "book": "HoS",
+            "page": 149
+        }
+    },
+    {
+        "name": "Overworked Magistrate",
+        "type": "minion",
+        "_comment": ["Printed as a minion despite conflict rank 4/4."],
+        "blurb": "Clan magistrate buried under paperwork and petty disputes, eager for a reason to leave the office.",
+        "conflict_rank": {
+            "combat": 4,
+            "intrigue": 4
+        },
+        "rings": {
+            "Air": 3,
+            "Earth": 3,
+            "Fire": 3,
+            "Water": 3,
+            "Void": 2
+        },
+        "derived": {
+            "endurance": 12,
+            "composure": 12,
+            "focus": 6,
+            "vigilance": 4
+        },
+        "social": {
+            "honor": 55,
+            "glory": 50,
+            "status": 45
+        },
+        "demeanor": "Gruff",
+        "skill_groups": {
+            "Artisan": 1,
+            "Martial": 3,
+            "Scholar": 3,
+            "Social": 2,
+            "Trade": 0
+        },
+        "advantages": [
+            {
+                "name": "Elite Enforcer",
+                "ring": "Earth",
+                "groups": ["Martial"],
+                "types": ["Physical"]
+            },
+            {
+                "name": "Legal Authority",
+                "ring": "Water",
+                "groups": ["Social"],
+                "types": ["Interpersonal"]
+            }
+        ],
+        "disadvantages": [
+            {
+                "name": "Suspicious",
+                "ring": "Air",
+                "groups": ["Social"],
+                "types": ["Interpersonal"]
+            },
+            {
+                "name": "Overworked",
+                "ring": "Earth",
+                "groups": ["Scholar"],
+                "types": ["Mental"]
+            }
+        ],
+        "weapons": [
+            {
+                "name": "Katana",
+                "range": "1",
+                "damage": "4",
+                "deadliness": "5/7",
+                "qualities": ["Ceremonial", "Razor-Edged"]
+            },
+            {
+                "name": "Jitte",
+                "range": "0",
+                "damage": "3",
+                "deadliness": "2",
+                "qualities": ["Concealable", "Snaring"]
+            }
+        ],
+        "gear": {
+            "equipped": ["Magisterial robes (Physical 1, Ceremonial, Resplendent)", "wakizashi", "knife", "calligraphy set", "writs and other law scrolls", "a string of koku"],
+            "other": ["Detective kit", "Rokugani pony"]
+        },
+        "abilities": [
+            {
+                "name": "Constant Scrutiny",
+                "text": "When the overworked magistrate makes a social check targeting a member of their own clan, the target either receives or removes (your choice) 1 strife.",
+                "reference": {
+                    "book": "HoS",
+                    "page": 150
+                }
+            },
+            {
+                "name": "Leading the Investigation",
+                "text": "When the overworked magistrate assists another character in an investigation or interrogation, the assisted character gains one kept ring die set to a success result instead of rolling an additional die.",
+                "reference": {
+                    "book": "HoS",
+                    "page": 150
+                }
+            }
+        ],
+        "reference": {
+            "book": "HoS",
+            "page": 150
+        }
+    },
+    {
+        "name": "Fledgling Shinobi",
+        "type": "minion",
+        "_comment": ["The book prints \"Distain for Honor\"; \"Disdain for Honor\" is Fire here and Void on the Wasp template (p. 149)."],
+        "blurb": "Untested infiltrator, scout or assassin; often the distraction that lets the true agent work.",
+        "conflict_rank": {
+            "combat": 2,
+            "intrigue": 1
+        },
+        "rings": {
+            "Air": 3,
+            "Earth": 1,
+            "Fire": 2,
+            "Water": 1,
+            "Void": 2
+        },
+        "derived": {
+            "endurance": 6,
+            "composure": 5,
+            "focus": 5,
+            "vigilance": 2
+        },
+        "social": {
+            "honor": 15,
+            "glory": 10,
+            "status": 4
+        },
+        "demeanor": "Shrewd",
+        "skill_groups": {
+            "Artisan": 0,
+            "Martial": 2,
+            "Scholar": 0,
+            "Social": 0,
+            "Trade": 2
+        },
+        "advantages": [
+            {
+                "name": "Stealthy and Silent",
+                "ring": "Air",
+                "groups": ["Martial"],
+                "types": ["Physical"]
+            }
+        ],
+        "disadvantages": [
+            {
+                "name": "Disdain for Honor",
+                "ring": "Fire",
+                "groups": ["Social"],
+                "types": ["Mental"]
+            },
+            {
+                "name": "Eager to Prove",
+                "ring": "Fire",
+                "groups": ["Martial", "Social"],
+                "types": ["Mental"]
+            }
+        ],
+        "weapons": [
+            {
+                "name": "Kama",
+                "range": "0–1",
+                "damage": "3",
+                "deadliness": "3",
+                "qualities": ["Concealable"]
+            },
+            {
+                "name": "Shuriken",
+                "range": "0 (1–3 when thrown)",
+                "damage": "2",
+                "deadliness": "4",
+                "qualities": ["Concealable"]
+            }
+        ],
+        "gear": {
+            "equipped": ["Concealed armor (Physical 2, Concealable)", "knife", "blowgun", "5 doses of any poison", "grappling hook and rope", "smoke bombs"],
+            "other": []
+        },
+        "abilities": [
+            {
+                "name": "Ambush Tactics",
+                "text": "When performing an Attack action against a target with the Dazed or Disoriented condition, increase any damage dealt by 2.",
+                "reference": {
+                    "book": "HoS",
+                    "page": 151
+                }
+            },
+            {
+                "name": "Masked in Shadows",
+                "text": "When performing a check in Obscuring terrain, the fledgling shinobi may spend Opportunity in the following way:\nAir Opportunity Opportunity: The shinobi may move up to 3 range bands from their current position.",
+                "reference": {
+                    "book": "HoS",
+                    "page": 151
+                }
+            },
+            {
+                "name": "Strike from the Shadows",
+                "text": "The TN to notice the fledgling shinobi has concealed items increases by 1. Additionally, during the first round of a Skirmish scene, the fledgling shinobi increases their readied weapon's deadliness by 2.",
+                "reference": {
+                    "book": "HoS",
+                    "page": 151
+                }
+            }
+        ],
+        "reference": {
+            "book": "HoS",
+            "page": 151
+        }
+    },
+    {
+        "name": "Wandering White Shore Ningyo",
+        "type": "minion",
+        "blurb": "Freshwater being of White Shore Lake who walks the land in human form, cautious among humans.",
+        "conflict_rank": {
+            "combat": 4,
+            "intrigue": 5
+        },
+        "rings": {
+            "Air": 3,
+            "Earth": 2,
+            "Fire": 2,
+            "Water": 4,
+            "Void": 2
+        },
+        "derived": {
+            "endurance": 7,
+            "composure": 12,
+            "focus": 6,
+            "vigilance": 2
+        },
+        "social": {
+            "honor": 40,
+            "glory": 12,
+            "status": 19
+        },
+        "demeanor": "Curious",
+        "skill_groups": {
+            "Artisan": 2,
+            "Martial": 1,
+            "Scholar": 2,
+            "Social": 2,
+            "Trade": 2
+        },
+        "advantages": [
+            {
+                "name": "Natural Swimmer",
+                "ring": "Water",
+                "groups": ["Martial"],
+                "types": ["Physical"]
+            },
+            {
+                "name": "Mysterious Grace",
+                "ring": "Air",
+                "groups": ["Social"],
+                "types": ["Physical", "Interpersonal"]
+            }
+        ],
+        "disadvantages": [
+            {
+                "name": "Misunderstood",
+                "ring": "Water",
+                "groups": ["Social"],
+                "types": ["Interpersonal"]
+            }
+        ],
+        "weapons": [
+            {
+                "name": "Spiral Spear",
+                "range": "2",
+                "damage": "5",
+                "deadliness": "3",
+                "qualities": ["Snaring"]
+            }
+        ],
+        "gear": {
+            "equipped": ["Sea silk robes (Physical 1, Resplendent)", "polished stone or shell jewelry", "pearl prayer beads", "aquatic medicinal herbs"],
+            "other": []
+        },
+        "abilities": [
+            {
+                "name": "Aquatic Humanoid",
+                "text": "A ningyo is an aquatic being with silhouette 2.",
+                "reference": {
+                    "book": "HoS",
+                    "page": 152
+                }
+            },
+            {
+                "name": "Tide's Gift",
+                "text": "As a downtime activity, the wandering White Shore ningyo can transform into a bipedal, human-appearing form. While in this form, they ignore any terrain penalties they would otherwise incur from being an aquatic being. This effect lasts until the ningyo reenters the water.",
+                "reference": {
+                    "book": "HoS",
+                    "page": 152
+                }
+            },
+            {
+                "name": "Friend of the Water Kami",
+                "text": "Choose 0–3 water invocations and 0–1 rituals the wandering White Shore ningyo can perform. Add 1 to the ningyo's combat rank for each invocation of rank 3+ chosen this way.",
+                "reference": {
+                    "book": "HoS",
+                    "page": 152
+                }
+            }
+        ],
+        "reference": {
+            "book": "HoS",
+            "page": 152
+        }
     }
 ]

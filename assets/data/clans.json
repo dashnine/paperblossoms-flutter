@@ -668,5 +668,29 @@
                 "wealth": 2
             }
         ]
+    },
+    {
+        "name": "Wasp",
+        "reference": {
+            "book": "HoS",
+            "page": 81
+        },
+        "type": "Minor",
+        "ring_increase": "Fire",
+        "skill_increase": "Martial Arts [Ranged]",
+        "status": 27,
+        "families": [
+            {
+                "name": "The People of Wasp Castle",
+                "reference": {
+                    "book": "HoS",
+                    "page": 81
+                },
+                "ring_increase": ["Air", "Fire"],
+                "skill_increase": ["Government", "Survival"],
+                "glory": 43,
+                "wealth": 4
+            }
+        ]
     }
 ]

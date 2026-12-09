@@ -1885,5 +1885,93 @@
             "book": "CotFW",
             "page": 106
         }
+    },
+    {
+        "name": "Detective's Kit",
+        "reference": {
+            "book": "HoS",
+            "page": 97
+        },
+        "price": {
+            "value": 12,
+            "unit": "koku"
+        },
+        "rarity": 6
+    },
+    {
+        "name": "Kitsuki Seeing Glass",
+        "reference": {
+            "book": "HoS",
+            "page": 97
+        },
+        "price": {
+            "value": 7,
+            "unit": "koku"
+        },
+        "rarity": 5
+    },
+    {
+        "name": "Laughing Fortunes Incense",
+        "reference": {
+            "book": "HoS",
+            "page": 97
+        },
+        "price": {
+            "value": 15,
+            "unit": "koku"
+        },
+        "rarity": 8
+    },
+    {
+        "name": "Poison Detection Kit",
+        "reference": {
+            "book": "HoS",
+            "page": 97
+        },
+        "price": {
+            "value": 10,
+            "unit": "koku"
+        },
+        "rarity": 8
+    },
+    {
+        "name": "Revelation Powder",
+        "reference": {
+            "book": "HoS",
+            "page": 97
+        },
+        "price": {
+            "value": 12,
+            "unit": "koku"
+        },
+        "rarity": 6
+    },
+    {
+        "name": "Sacred Knife",
+        "reference": {
+            "book": "HoS",
+            "page": 83
+        }
+    },
+    {
+        "name": "Piece of a Haunted Grove Tree",
+        "reference": {
+            "book": "HoS",
+            "page": 83
+        }
+    },
+    {
+        "name": "Satchel of Minor Costume Props",
+        "reference": {
+            "book": "HoS",
+            "page": 86
+        }
+    },
+    {
+        "name": "Cutlass",
+        "reference": {
+            "book": "HoS",
+            "page": 88
+        }
     }
 ]

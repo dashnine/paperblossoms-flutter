@@ -4,6 +4,7 @@ import '../character.dart';
 import '../data_l10n.dart';
 import '../game_data.dart';
 import '../game_data_models.dart';
+import '../helpers.dart';
 import '../l10n/l10n.dart';
 import '../rules_constants.dart';
 import '../theme.dart';
@@ -24,8 +25,41 @@ class PersonalTraitsTab extends StatelessWidget {
     'Legacies',
   ];
 
-  // A priced trait's XP advance goes with it (see Character.removeTrait).
-  void _remove(String name) => character.removeTrait(name);
+  /// Removes a trait, with an Undo that puts it back where it was. A priced
+  /// trait's XP advance goes with it (see Character.removeTrait) and comes
+  /// back with it, at its place in the purchase order.
+  Future<void> _remove(BuildContext context, String name) async {
+    if (!await confirmRemoveOnCompact(context, trData(name))) return;
+    if (!context.mounted) return;
+    final index = character.advDisadv.indexOf(name);
+    if (index < 0) return;
+    final advances = [
+      for (var i = 0; i < character.advanceStack.length; i++)
+        if (character.advanceStack[i].isAdvantage &&
+            character.advanceStack[i].name == name)
+          (index: i, advance: character.advanceStack[i])
+    ];
+    character.removeTrait(name);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(context.l10n.removedName(trData(name))),
+        action: SnackBarAction(
+          label: context.l10n.undo,
+          onPressed: () {
+            if (character.advDisadv.contains(name)) return;
+            character.advDisadv
+                .insert(index.clamp(0, character.advDisadv.length), name);
+            for (final entry in advances) {
+              character.advanceStack.insert(
+                  entry.index.clamp(0, character.advanceStack.length),
+                  entry.advance);
+            }
+            character.touch();
+          },
+        ),
+      ));
+  }
 
   /// Builds a custom Legacy template (Legacies of War p. 12) and takes it.
   Future<void> _createCustomLegacy(BuildContext context) async {
@@ -94,7 +128,7 @@ class PersonalTraitsTab extends StatelessWidget {
                   trailing: IconButton(
                     tooltip: context.l10n.remove,
                     icon: const Icon(Icons.delete_outline),
-                    onPressed: () => _remove(entry.name),
+                    onPressed: () => _remove(context, entry.name),
                   ),
                 ),
               ),
@@ -108,7 +142,7 @@ class PersonalTraitsTab extends StatelessWidget {
                 trailing: IconButton(
                   tooltip: context.l10n.remove,
                   icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _remove(name),
+                  onPressed: () => _remove(context, name),
                 ),
               ),
             ),

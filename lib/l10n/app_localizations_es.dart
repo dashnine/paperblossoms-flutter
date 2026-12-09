@@ -1251,6 +1251,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chooseStartingTechnique => 'Elige una técnica inicial';
 
   @override
+  String chooseTechniqueFrom(String group) {
+    return 'Elige una técnica inicial: $group';
+  }
+
+  @override
   String get startingOutfit => 'Equipo inicial';
 
   @override
@@ -2190,7 +2195,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get npcLibrarySubtitle =>
-      'PNJ de ejemplo del capítulo 8 del manual básico, creación rápida con plantillas y tus PNJ personalizados';
+      'PNJ de ejemplo, creación rápida con plantillas y tus PNJ personalizados';
 
   @override
   String get encountersTitle => 'Encuentros';
@@ -2339,7 +2344,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get npcChooseBase => 'Elegir un PNJ base…';
 
   @override
-  String get npcTemplatesLabel => 'Plantillas (Core p. 311)';
+  String get npcTemplatesLabel => 'Plantillas';
 
   @override
   String get npcSuggestedAdv => 'Ventajas sugeridas (añadir 0–2)';
@@ -2603,4 +2608,407 @@ class AppLocalizationsEs extends AppLocalizations {
   String pricedTraitBody(int cost) {
     return 'Comprado en juego por $cost PX. No pertenece a ningún plan de estudios, así que cuenta la mitad para la vía elegida (plan de estudios o título).';
   }
+
+  @override
+  String get shadowBrandSection => 'Marca de sombra';
+
+  @override
+  String get moreActions => 'Más';
+
+  @override
+  String get shadowBrandGainTitle => '¿Recibir una marca de sombra?';
+
+  @override
+  String shadowBrandGainBody(int xp) {
+    return 'Aprendes gratis una inversión de rango 1 y puedes comprar más con PX ($xp PX cada una, hasta tu rango de escuela). Mientras lleves la marca, quedar Comprometido desencadena al azar una inversión que conozcas. Perder la marca te cuesta todas tus inversiones y un golpe crítico.';
+  }
+
+  @override
+  String get shadowBrandGainNoFree =>
+      'Ya conoces todas las inversiones de rango 1: no queda ninguna gratuita por aprender.';
+
+  @override
+  String get shadowBrandPreviousHint =>
+      'Este personaje ya ha llevado una marca. Restáurala con las inversiones que perdió o empieza una marca nueva con otra inversión gratuita (las perdidas siguen perdidas y pueden restaurarse una a una).';
+
+  @override
+  String get chooseInversion => 'Elegir inversión';
+
+  @override
+  String get newBrand => 'Marca nueva';
+
+  @override
+  String get gainBrand => 'Recibir la marca';
+
+  @override
+  String get restorePreviousBrand => 'Restaurar la marca anterior';
+
+  @override
+  String get freeInversionTitle => 'Inversión gratuita de rango 1';
+
+  @override
+  String shadowBrandGained(String name) {
+    return 'Marca de sombra recibida. Aprendida: $name.';
+  }
+
+  @override
+  String get shadowBrandGainedNoInversion => 'Marca de sombra recibida.';
+
+  @override
+  String brandCardRank(int rank, int xp) {
+    return 'Se pueden comprar inversiones hasta el rango $rank ($xp PX cada una).';
+  }
+
+  @override
+  String get brandCardImprint =>
+      'Si quedas Comprometido, una inversión que conozcas, elegida al azar, ocurre con magnitud 3.';
+
+  @override
+  String inversionsKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inversiones conocidas',
+      one: '1 inversión conocida',
+      zero: 'Ninguna inversión conocida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get buyInversion => 'Comprar inversión';
+
+  @override
+  String get loseBrandMenu => 'Perder la marca…';
+
+  @override
+  String get loseBrandTitle => '¿Perder la marca de sombra?';
+
+  @override
+  String get brandLostInPlay => 'Perdida en juego';
+
+  @override
+  String brandLostInPlayDetail(int count, int severity) {
+    return 'Pierdes todas las inversiones que conoces ($count) y sufres un golpe crítico de gravedad $severity. Los PX gastados se conservan; cada inversión puede restaurarse más adelante.';
+  }
+
+  @override
+  String get brandWaived => 'El DJ perdona la penalización';
+
+  @override
+  String get brandWaivedDetail =>
+      'Quita la marca y conserva tus inversiones. Sin golpe crítico.';
+
+  @override
+  String get brandMistake => 'Añadida por error';
+
+  @override
+  String get brandMistakeDetail =>
+      'Quita la marca y su inversión gratuita. Las inversiones compradas con PX siguen en la lista de mejoras.';
+
+  @override
+  String get removeBrand => 'Quitar la marca';
+
+  @override
+  String get brandRemovedKept =>
+      'Marca de sombra quitada. Inversiones conservadas.';
+
+  @override
+  String get brandRemoved => 'Marca de sombra quitada.';
+
+  @override
+  String get brandLost => 'Marca de sombra perdida.';
+
+  @override
+  String brandLostCritSkipped(int severity) {
+    return 'Marca de sombra perdida. Golpe crítico (gravedad $severity) no aplicado.';
+  }
+
+  @override
+  String get restoreLost => 'Restaurar';
+
+  @override
+  String lostRestored(Object name) {
+    return 'Restaurado: $name.';
+  }
+
+  @override
+  String brandRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Marca de sombra restaurada con $count inversiones.',
+      one: 'Marca de sombra restaurada con 1 inversión.',
+      zero: 'Marca de sombra restaurada.',
+    );
+    return '$_temp0 Los estados o cicatrices del golpe crítico no se eliminan.';
+  }
+
+  @override
+  String brandRestoredSkipped(String names) {
+    return 'Ya conocidas de nuevo, no restauradas: $names. Usa Restaurar en la fila para cambiar la compra posterior por la original.';
+  }
+
+  @override
+  String restoreRebuyTitle(String name) {
+    return '¿Restaurar $name?';
+  }
+
+  @override
+  String restoreRebuyBody(String name, int cost) {
+    return '$name se volvió a comprar por $cost PX. Restaurar el original elimina esa compra posterior y devuelve sus PX.';
+  }
+
+  @override
+  String get rebuyLostWarning =>
+      'Perdiste esta técnica anteriormente. ¿Restaurarla desde la lista de mejoras en lugar de pagarla otra vez?';
+
+  @override
+  String get imprintTitle => 'Impronta inestable';
+
+  @override
+  String get imprintBanner =>
+      'Impronta inestable: una inversión que conozcas, elegida al azar, ocurre con magnitud 3.';
+
+  @override
+  String get imprintNone =>
+      'Impronta inestable: no conoces ninguna inversión, así que no ocurre nada.';
+
+  @override
+  String imprintResult(String name) {
+    return 'Impronta inestable: $name ocurre con magnitud 3.';
+  }
+
+  @override
+  String imprintRolled(int roll, int count) {
+    return 'resultado $roll de $count';
+  }
+
+  @override
+  String get imprintOwnDie => '¿Tiras tu propio dado? Toca el resultado.';
+
+  @override
+  String get roll => 'Tirar';
+
+  @override
+  String get rollAgain => 'Volver a tirar';
+
+  @override
+  String creditFull(int rank) {
+    return 'Cuenta íntegramente para el rango de escuela $rank.';
+  }
+
+  @override
+  String creditHalf(int xp, int rank) {
+    return 'Cuenta $xp PX para el rango de escuela $rank (fuera de tu plan de estudios).';
+  }
+
+  @override
+  String creditTitleFull(String title) {
+    return 'Cuenta íntegramente para $title.';
+  }
+
+  @override
+  String creditTitleHalf(int xp, String title) {
+    return 'Cuenta $xp PX para $title (fuera de su lista).';
+  }
+
+  @override
+  String get creditNoTitle =>
+      'Ningún título en curso: estos PX no contarán ni para un título ni para el rango de escuela.';
+
+  @override
+  String progressRemoveTitle(String name) {
+    return '¿Quitar $name?';
+  }
+
+  @override
+  String progressRefund(int xp) {
+    return 'Devuelve $xp PX.';
+  }
+
+  @override
+  String progressRankChange(int from, int to) {
+    return 'Rango de escuela $from → $to.';
+  }
+
+  @override
+  String progressTitleReopens(String title, int xp, int total) {
+    return '$title se reabre ($xp de $total PX); su capacidad queda suspendida hasta completarlo.';
+  }
+
+  @override
+  String get shadowBrandSummary =>
+      'Las inversiones pueden comprarse con PX. Al quedar Comprometido, una inversión conocida elegida al azar ocurre con magnitud 3. Si se pierde la marca, se pierden todas las inversiones y sufres un golpe crítico de gravedad 10 + las inversiones perdidas.';
+
+  @override
+  String awardAmount(String attribute, String amount) {
+    return '$attribute $amount';
+  }
+
+  @override
+  String awardToMin(String award, int n) {
+    return '$award, hasta un mínimo de $n';
+  }
+
+  @override
+  String awardToMax(String award, int n) {
+    return '$award, hasta un máximo de $n';
+  }
+
+  @override
+  String awardBetween(String award, int low, int high) {
+    return '$award, entre $low y $high';
+  }
+
+  @override
+  String awardSetTo(String attribute, int n) {
+    return '$attribute fijado en $n';
+  }
+
+  @override
+  String titleAwardLabel(String awards) {
+    return 'Recompensa: $awards';
+  }
+
+  @override
+  String titleAddedName(String title) {
+    return 'Título añadido: $title.';
+  }
+
+  @override
+  String titleGainedTrait(String name) {
+    return 'Recibido: $name.';
+  }
+
+  @override
+  String titleLearnedFree(String names) {
+    return 'Aprendido sin coste: $names.';
+  }
+
+  @override
+  String get titleAwardPrompt =>
+      '¿Aplicar ahora la recompensa del título? Si no, ajusta los valores a mano en la pestaña Personaje.';
+
+  @override
+  String awardChange(String attribute, int from, int to) {
+    return '$attribute $from → $to';
+  }
+
+  @override
+  String get applyAward => 'Aplicar';
+
+  @override
+  String get notNow => 'Ahora no';
+
+  @override
+  String awardApplied(String changes) {
+    return 'Recompensa aplicada: $changes.';
+  }
+
+  @override
+  String get shadowBrandAlready =>
+      'Ya lleva la marca de sombra: sin nueva inversión gratuita.';
+
+  @override
+  String titleNotAdded(String title) {
+    return '$title no añadido: no se aceptó la marca de sombra.';
+  }
+
+  @override
+  String get wizBrandAccept =>
+      'Aceptar la marca de sombra (−3 honor, −3 gloria)';
+
+  @override
+  String get freeInversionLabel => 'Inversión gratuita';
+
+  @override
+  String get wizErrBrandInversion =>
+      'Elige la inversión gratuita de tu marca de sombra (pregunta 18).';
+
+  @override
+  String get wizErrHeritageSkill =>
+      'Elige la habilidad que otorga tu herencia (pregunta 18).';
+
+  @override
+  String get wizErrHeritageUnheldSkill =>
+      'La habilidad de tu herencia debe ser una en la que no tengas rangos (pregunta 18).';
+
+  @override
+  String get wizQ1Ningyo =>
+      '1. ¿En las tierras de qué clan creció tu personaje?';
+
+  @override
+  String ningyoClanLine(String ring, String skill) {
+    return '+1 $ring · +1 $skill · Estatus a tu elección, de 20 a 24 (Core p. 306)';
+  }
+
+  @override
+  String get wizQ2Ningyo => '2. ¿Quién es tu familia?';
+
+  @override
+  String get ningyoFamilyLine =>
+      'Familia campesina: +1 a un anillo, +1 a dos habilidades mercantiles · Gloria 25 · 10 zeni';
+
+  @override
+  String ningyoTradeSkillN(int n) {
+    return 'Habilidad mercantil $n';
+  }
+
+  @override
+  String get wizQ7Skipped => '7. Se omite para este personaje (Core p. 306).';
+
+  @override
+  String get wizQ18Ningyo =>
+      '18. ¿En honor a quién recibió su nombre tu personaje? (un objeto heredado de rareza 5 o inferior)';
+
+  @override
+  String get inheritedItemLabel => 'Objeto heredado';
+
+  @override
+  String get wizErrNingyoRing =>
+      'Elige el anillo que aumenta tu familia (pregunta 2).';
+
+  @override
+  String get wizErrNingyoTradeSkills =>
+      'Elige dos habilidades mercantiles distintas (pregunta 2).';
+
+  @override
+  String get wizErrNingyoHeirloom =>
+      'Elige el objeto que heredaste (pregunta 18).';
+
+  @override
+  String get mistsongsSection => 'Canciones de la niebla';
+
+  @override
+  String mistsongsChosen(int chosen, int allowed) {
+    return '$chosen de $allowed aprendidas (una invocación de Agua gratuita por rango de escuela)';
+  }
+
+  @override
+  String get chooseMistsong => 'Elegir canción';
+
+  @override
+  String get mistsongLimitReached =>
+      'Ya se eligieron todas las canciones de este rango de escuela';
+
+  @override
+  String get noMistsongsYet => 'Aún no se ha elegido ninguna canción.';
+
+  @override
+  String get mistsongTag => 'Canción de la niebla';
+
+  @override
+  String get mistsongUsesPerformance =>
+      'Una vez por escena, una canción de la niebla puede activarse con Interpretación (Agua) en lugar de Teología.';
+
+  @override
+  String get shadowBrandAdd => 'Añadir…';
+
+  @override
+  String get shadowBrandNone =>
+      'Sin marca de sombra. La otorga un maestro kagenari o la Nada (Hand of Secrets p. 107).';
+
+  @override
+  String get removeConfirmBody => 'Podrás deshacerlo justo después.';
 }

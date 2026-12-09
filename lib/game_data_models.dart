@@ -623,10 +623,21 @@ class HeritageEffect {
   final String instructions;
   final List<HeritageOutcome> outcomes;
 
+  /// Advantages/disadvantages the result always grants, whatever else it
+  /// offers (Hand of Secrets p. 96). Older tables use the wizard's
+  /// hard-coded auto-grant list instead.
+  final List<String> grants;
+
+  /// The technique a "Technique or Skill" result teaches (its outcomes are
+  /// the skills offered instead when the technique is already known).
+  final String technique;
+
   const HeritageEffect({
     this.type = '',
     this.instructions = '',
     this.outcomes = const [],
+    this.grants = const [],
+    this.technique = '',
   });
 
   HeritageEffect.fromJson(Map<String, dynamic> json)
@@ -634,12 +645,16 @@ class HeritageEffect {
         instructions = json['instructions'] ?? '',
         outcomes = [
           for (final o in json['outcomes'] ?? []) HeritageOutcome.fromJson(o)
-        ];
+        ],
+        grants = List<String>.from(json['grants'] ?? const []),
+        technique = json['technique'] ?? '';
 
   Map<String, dynamic> toJson() => {
         'type': type,
         'instructions': instructions,
         'outcomes': [for (final o in outcomes) o.toJson()],
+        if (grants.isNotEmpty) 'grants': grants,
+        if (technique.isNotEmpty) 'technique': technique,
       };
 }
 
@@ -651,7 +666,7 @@ class HeritageEntry {
   final int glory;
   final int status;
   final HeritageEffect otherEffects;
-  final String source; // Core | SL | CoS | CR | FoV | WotW | CotFW
+  final String source; // Core | SL | CoS | CR | FoV | WotW | CotFW | HoS
 
   const HeritageEntry({
     this.rollMin = 0,
@@ -793,15 +808,29 @@ class TitleAdvancement {
 
 class SocialAwardConstraint {
   final String type; // min | max | equals | between
+  /// The bound: a number for min/max/equals; for `between` the two-element
+  /// `[low, high]` list the data keeps under the key `range`.
   final dynamic value;
 
   const SocialAwardConstraint({this.type = '', this.value});
 
   SocialAwardConstraint.fromJson(Map<String, dynamic> json)
       : type = json['type'] ?? '',
-        value = json['value'];
+        value = json['value'] ?? json['range'];
 
-  Map<String, dynamic> toJson() => {'type': type, 'value': value};
+  /// The `[low, high]` bounds of a `between` constraint, or null.
+  ({int low, int high})? get range {
+    final v = value;
+    if (v is List && v.length == 2 && v.every((e) => e is num)) {
+      return (low: (v[0] as num).toInt(), high: (v[1] as num).toInt());
+    }
+    return null;
+  }
+
+  Map<String, dynamic> toJson() => {
+        'type': type,
+        if (range != null) 'range': value else 'value': value,
+      };
 }
 
 class SocialAward {

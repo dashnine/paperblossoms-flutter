@@ -7,6 +7,7 @@ import '../game_data.dart';
 import '../game_data_models.dart';
 import '../l10n/l10n.dart';
 import '../layout.dart';
+import '../rules_constants.dart';
 import '../theme.dart';
 import '../widgets/critical_strike_dialog.dart';
 import '../widgets/identity_lock_button.dart';
@@ -14,6 +15,7 @@ import '../widgets/int_spinner.dart';
 import '../widgets/picker_page.dart';
 import '../widgets/portrait_picker.dart';
 import '../widgets/ring_viewer.dart';
+import 'shadow_brand_flows.dart';
 
 /// Tab 1: identity, portrait, rings, derived attributes, social standing,
 /// wealth, skills, and abilities (mainwindow.ui Character Data page).
@@ -204,6 +206,10 @@ class _CharacterDataTabState extends State<CharacterDataTab> {
       final entry = gameData.bondByName(bond.name);
       if (entry?.ability == ability) return entry!.reference;
     }
+    if (ability == abilityShadowBrand) {
+      return const Reference(
+          book: shadowBrandRefBook, page: shadowBrandRefPage);
+    }
     return null;
   }
 
@@ -329,6 +335,10 @@ class _CharacterDataTabState extends State<CharacterDataTab> {
                 ),
             ],
           ),
+        // Unstable Imprint (Hand of Secrets p. 107): derived like the
+        // Compromised chip it sits under, so no pop-up and nothing saved.
+        if (character.shadowBrand && isCompromised(character, rings))
+          const UnstableImprintBanner(),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
@@ -451,7 +461,12 @@ class _AbilityTile extends StatelessWidget {
     final headline =
         shortDesc.isEmpty ? trData(name) : '${trData(name)} — $shortDesc';
     final refText = reference?.toString() ?? '';
-    final longDesc = gameData.descriptionFor(descName);
+    // The shadow brand is a rule of the app's own making an "ability" of, so
+    // it carries a one-sentence reminder until the user describes it.
+    final imported = gameData.descriptionFor(descName);
+    final longDesc = imported.isEmpty && name == abilityShadowBrand
+        ? context.l10n.shadowBrandSummary
+        : imported;
     final bodyStyle = Theme.of(context).textTheme.bodyMedium;
     if (refText.isEmpty && longDesc.isEmpty) {
       return Padding(

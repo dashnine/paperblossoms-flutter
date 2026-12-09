@@ -256,6 +256,40 @@ void main() {
     expect(meta, 'Rank 1 · SL p.109');
   });
 
+  test('a branded character\'s sheet carries the rule and a numbered list',
+      () async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final plain = await buildCharacterSheetPdf(style: SheetStyle.minimalist);
+    final plainStructured =
+        await buildCharacterSheetPdf(style: SheetStyle.structured);
+
+    character.shadowBrand = true;
+    character.techniques = ['Striking as Earth', 'Eyes of the Abyss'];
+    character.advanceStack.add(Advance(
+        type: advanceTypeTechnique,
+        name: 'Meld into Shadow',
+        track: trackShadowBrand,
+        cost: 0));
+    // A lost inversion is not on the list to roll on.
+    character.advanceStack.add(Advance(
+        type: advanceTypeLostTechnique,
+        name: 'Shadow Limbs',
+        track: trackCurriculum,
+        cost: 6));
+    final lines = shadowBrandSheetLines(character, l10n);
+    expect(lines.inversions, ['Eyes of the Abyss', 'Meld into Shadow']);
+    expect(lines.summary, contains('magnitude 3'));
+
+    for (final (style, before) in [
+      (SheetStyle.minimalist, plain),
+      (SheetStyle.structured, plainStructured),
+    ]) {
+      final bytes = await buildCharacterSheetPdf(style: style);
+      expect(utf8.decode(bytes.sublist(0, 5), allowMalformed: true), '%PDF-');
+      expect(bytes.length, isNot(before.length), reason: '$style');
+    }
+  });
+
   test('stanceRows lists all five stances with effects', () {
     final rows = stanceRows(lookupAppLocalizations(const Locale('en')));
     expect(rows.length, 5);

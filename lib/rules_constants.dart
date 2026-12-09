@@ -24,6 +24,11 @@ const advanceTypeAdvantage = 'Advantage';
 // of Akodo to non-Lion characters only (every Lion student has read
 // Akodo's Leadership), so a Lion takes it like any other distinction.
 const pricedTraitFreeFor = {'Student of Akodo': 'Lion'};
+// A technique lost in play (Hand of Secrets p. 107: losing a shadow brand
+// takes every inversion with it). The advance row is retyped rather than
+// deleted, so the XP stays spent and the row can be restored; everything
+// that reads technique advances ignores it without being told to.
+const advanceTypeLostTechnique = 'Lost Technique';
 
 // Advance tracks. Anything else in the track slot is a free-advance reason.
 const trackCurriculum = 'Curriculum';
@@ -47,6 +52,23 @@ const universalTechniqueCategories = {
 const categoryAstradhari = 'Astradhari Techniques';
 const titleAstradhari = 'Astradhari';
 
+// Shadow brands (Hand of Secrets pp. 106-109). A branded character may buy
+// inversions; the brand also shows as a pseudo-ability, and its free rank 1
+// inversion is recorded as a cost-0 advance on a track of the same name.
+const categoryInversions = 'Inversions';
+const titleShadowBranded = 'Shadow Branded';
+const abilityShadowBrand = 'Shadow Brand';
+const trackShadowBrand = 'Shadow Brand';
+// Track of the cost-0 row that holds a creation-time technique once it has
+// been lost (so it stays on record and can be restored).
+const trackStartingTechnique = 'Starting technique';
+// The Q18 answer recording that a "Shadow Branded" heritage's optional
+// brand was accepted (Hand of Secrets p. 96).
+const heritageEffectShadowBrand = 'Shadow Brand';
+const shadowBrandRefBook = 'HoS';
+const shadowBrandRefPage = '107';
+const inversionXp = 6;
+
 // The only technique that may be purchased more than once.
 const repeatableTechnique = 'Summoning Mantra: [Implement Name]';
 
@@ -60,12 +82,28 @@ const titleGrants = {
   titleMoonCultist: titleMoonCultistGrant,
   'Covert Agent': 'Dark Secret',
   'Dreaded Enforcer': 'Whispers of Cruelty',
+  // Hand of Secrets pp. 141, 143.
+  'Jade Magistrate (HoS)': 'Dark Secret',
+  'Shadow Watch': 'Dark Secret',
+};
+
+// Titles that teach techniques when taken (Hand of Secrets p. 142). Each is
+// recorded as a cost-0 advance on a track named after the title.
+const titleTechniqueGrants = {
+  'Kagenari Master': ['Cloak of Night', 'Summon Fog'],
 };
 
 // School ability granting bonus curriculum skill picks equal to school rank
 // (Worldly Rōnin Path, core p.87). The rank-6 cap on those skills comes from
 // its mastery ability, A Bottomless Ocean.
 const schoolAbilityWaves = 'School of Waves';
+
+// School ability granting one free Water invocation ("mistsong") at creation
+// and another each time the school rank rises (White Shore Ningyo Mistsinger
+// Order, Hand of Secrets p. 91). Each is a cost-0 advance on [trackMistsong].
+const schoolAbilityMistsinger = 'Song of the Mistsinger';
+const trackMistsong = 'Mistsong';
+const mistsongGroup = 'Water Invocations';
 
 // Curriculum XP needed to advance out of each school rank (core book p.98).
 const rankXpThresholds = [20, 24, 32, 44, 60];
@@ -74,6 +112,10 @@ const rankXpThresholds = [20, 24, 32, 44, 60];
 const characterTypeSamurai = 'Samurai';
 const characterTypeRonin = 'Rōnin';
 const characterTypeGaijin = 'Gaijin';
+// A ningyo of the White Shore (Hand of Secrets p. 91), created with the
+// Core p. 306 alterations. Also the `clan` of ningyo schools and of the
+// finished character.
+const characterTypeNingyo = 'Ningyo';
 
 // Advantage/disadvantage category and the type tag marking the permanent
 // injuries a critical strike assigns (core p.270, Table 6-6, severity 7-11).

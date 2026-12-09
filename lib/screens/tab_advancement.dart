@@ -6,12 +6,15 @@ import '../data_l10n.dart';
 import '../derived_stats.dart';
 import '../game_data.dart';
 import '../game_data_models.dart';
+import '../helpers.dart';
 import '../l10n/l10n.dart';
 import '../layout.dart';
 import '../rules_constants.dart';
+import '../shadow_brand.dart';
 import '../theme.dart';
 import 'add_advance_page.dart';
 import 'add_title_page.dart';
+import 'shadow_brand_flows.dart';
 
 /// Tab 7: rank/title status, the school curriculum, title tracks, and the
 /// advance stack (Advancement page of the original app).
@@ -19,34 +22,77 @@ class AdvancementTab extends StatelessWidget {
   const AdvancementTab({super.key});
 
   Future<void> _addAdvance(BuildContext context,
+          {String? initialType,
+          String? initialOption,
+          String? initialGroup,
+          String? initialTrack,
+          String? initialReason}) =>
+      _pushAddAdvance(
+          Navigator.of(context), ScaffoldMessenger.of(context), context.l10n,
+          initialType: initialType,
+          initialOption: initialOption,
+          initialGroup: initialGroup,
+          initialTrack: initialTrack,
+          initialReason: initialReason);
+
+  /// The purchase flow proper. It holds the navigator, messenger and strings
+  /// rather than a BuildContext: its snackbar outlives this tab (the editor
+  /// disposes off-screen tabs), and the snackbar's "Choose mistsong" action
+  /// must still work after the user has moved to another tab.
+  Future<void> _pushAddAdvance(NavigatorState navigator,
+      ScaffoldMessengerState messenger, AppLocalizations l10n,
       {String? initialType,
       String? initialOption,
       String? initialGroup,
-      String? initialTrack}) async {
+      String? initialTrack,
+      String? initialReason}) async {
     final rankBefore = recalcRank(character).rank;
-    final advance = await Navigator.push<Advance>(
-      context,
+    final advance = await navigator.push<Advance>(
       MaterialPageRoute(
           builder: (context) => AddAdvancePage(
               initialType: initialType,
               initialOption: initialOption,
               initialGroup: initialGroup,
-              initialTrack: initialTrack)),
+              initialTrack: initialTrack,
+              initialReason: initialReason)),
     );
     if (advance == null) return;
     character.advanceStack.add(advance);
     character.touch();
-    if (!context.mounted) return;
+    if (!messenger.mounted) return;
     final rankAfter = recalcRank(character).rank;
-    ScaffoldMessenger.of(context)
+    // A Mistsinger gains a free mistsong with each school rank: offer it
+    // where the rank-up is announced (the Mistsongs section offers it too).
+    final mistsongDue = rankAfter > rankBefore &&
+        mistsongs(character).length < mistsongAllowance(character);
+    messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(rankAfter > rankBefore
-            ? context.l10n.addedAdvanceRankUp(trData(advance.name), rankAfter)
-            : context.l10n.addedAdvance(
+            ? l10n.addedAdvanceRankUp(trData(advance.name), rankAfter)
+            : l10n.addedAdvance(
                 trData(advance.name), advance.cost, trData(advance.track))),
+        action: mistsongDue
+            ? SnackBarAction(
+                label: l10n.chooseMistsong,
+                onPressed: () {
+                  if (!navigator.mounted) return;
+                  _pushAddAdvance(navigator, messenger, l10n,
+                      initialType: advanceTypeTechnique,
+                      initialGroup: mistsongGroup,
+                      initialReason: trackMistsong);
+                },
+              )
+            : null,
       ));
   }
+
+  /// Opens the purchase page preset to a free Water invocation recorded on
+  /// the Mistsong track.
+  void _chooseMistsong(BuildContext context) => _addAdvance(context,
+      initialType: advanceTypeTechnique,
+      initialGroup: mistsongGroup,
+      initialReason: trackMistsong);
 
   /// Tapping a curriculum entry preselects it in the advance page (the
   /// original app's table double-click shortcut).
@@ -103,7 +149,13 @@ class AdvancementTab extends StatelessWidget {
     final bonus = hasSchoolOfWaves(character)
         ? _buildBonusSkills(context, rank.rank)
         : null;
+    final songs =
+        hasMistsongs(character) ? _buildMistsongs(context, rank.rank) : null;
     final titles = _buildTitles(context, title.currentTitle);
+    // A shadow brand is not a title (a title is only one way to get one),
+    // so it has a section of its own, shown whether or not the character
+    // is branded: that is where one is added.
+    final brand = _buildShadowBrand(context, title.currentTitle);
     final stack = _buildAdvanceStack(context);
 
     if (context.isExpanded) {
@@ -119,14 +171,18 @@ class AdvancementTab extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [curriculum, if (bonus != null) bonus],
+                    children: [
+                      curriculum,
+                      if (bonus != null) bonus,
+                      if (songs != null) songs,
+                    ],
                   ),
                 ),
                 const SizedBox(width: 24),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [titles, stack],
+                    children: [titles, brand, stack],
                   ),
                 ),
               ],
@@ -141,7 +197,9 @@ class AdvancementTab extends StatelessWidget {
         status,
         curriculum,
         if (bonus != null) bonus,
+        if (songs != null) songs,
         titles,
+        brand,
         stack,
       ],
     );
@@ -395,6 +453,49 @@ class AdvancementTab extends StatelessWidget {
     );
   }
 
+  /// Song of the Mistsinger (Hand of Secrets p. 91): one free Water
+  /// invocation on choosing the school and one more per school rank. Shown
+  /// only for that school ability; the count is what keeps a missed
+  /// rank-up pick from being forgotten.
+  Widget _buildMistsongs(BuildContext context, int schoolRank) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final songs = mistsongs(character);
+    final full = songs.length >= schoolRank;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(
+          l10n.mistsongsSection,
+          trailing: IconButton(
+            tooltip: full ? l10n.mistsongLimitReached : l10n.chooseMistsong,
+            icon: const Icon(Icons.add),
+            onPressed: full ? null : () => _chooseMistsong(context),
+          ),
+        ),
+        Text(
+          l10n.mistsongsChosen(songs.length, schoolRank),
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: theme.colorScheme.outline),
+        ),
+        Text(
+          l10n.mistsongUsesPerformance,
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: theme.colorScheme.outline),
+        ),
+        if (songs.isEmpty)
+          EmptyHint(l10n.noMistsongsYet)
+        else
+          for (final song in songs)
+            ListTile(
+              dense: true,
+              visualDensity: VisualDensity.compact,
+              title: Text(trData(song)),
+            ),
+      ],
+    );
+  }
+
   Future<void> _addBonusSkill(BuildContext context) async {
     final options = [
       for (final skill in gameData.allSkills())
@@ -418,7 +519,15 @@ class AdvancementTab extends StatelessWidget {
     character.touch();
   }
 
-  void _removeBonusSkill(BuildContext context, int index) {
+  Future<void> _removeBonusSkill(BuildContext context, int index) async {
+    if (index >= character.bonusCurriculumSkills.length) return;
+    final name = character.bonusCurriculumSkills[index];
+    if (!await confirmRemoveOnCompact(context, trData(name))) return;
+    if (!context.mounted) return;
+    if (index >= character.bonusCurriculumSkills.length ||
+        character.bonusCurriculumSkills[index] != name) {
+      return;
+    }
     final skill = character.bonusCurriculumSkills.removeAt(index);
     character.touch();
     ScaffoldMessenger.of(context)
@@ -457,10 +566,16 @@ class AdvancementTab extends StatelessWidget {
           ExpansionTile(
             dense: true,
             title: Text(trData(title)),
-            subtitle: Text(title == currentTitle
-                ? context.l10n.inProgressLabel
-                : context.l10n.completedWithAbility(
-                    trData(gameData.titleByName(title)?.titleAbility ?? ''))),
+            subtitle: Text([
+              title == currentTitle
+                  ? context.l10n.inProgressLabel
+                  : context.l10n.completedWithAbility(trData(
+                      gameData.titleByName(title)?.titleAbility ?? '')),
+              // The award the title carries (applied by the player, when the
+              // title is added or by hand).
+              if (_titleAward(context, title).isNotEmpty)
+                context.l10n.titleAwardLabel(_titleAward(context, title)),
+            ].join('\n')),
             children: [
               for (final advancement
                   in gameData.titleByName(title)?.advancements ??
@@ -471,6 +586,16 @@ class AdvancementTab extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// The honor/glory/status award of a stock title, as printed; '' for a
+  /// campaign title or one without an award.
+  String _titleAward(BuildContext context, String title) {
+    final data = gameData.titleByName(title);
+    if (data == null || gameData.hor.titles.any((t) => t.name == title)) {
+      return '';
+    }
+    return titleAwardsLabel(context.l10n, data);
   }
 
   /// A row of a title's advancement track. Rows of the in-progress title
@@ -508,8 +633,102 @@ class AdvancementTab extends StatelessWidget {
     );
   }
 
-  void _removeAdvance(BuildContext context, int index) {
-    final advance = character.advanceStack.removeAt(index);
+  /// The shadow brand (Hand of Secrets p. 106). Unbranded: one line and the
+  /// way to add a brand (a brand can come from play as well as from the
+  /// Shadow Branded title, and this works while another title is in
+  /// progress). Branded: what it lets the character buy right now, how many
+  /// inversions they know, and the way out.
+  Widget _buildShadowBrand(BuildContext context, String currentTitle) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    if (!character.shadowBrand) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            l10n.shadowBrandSection,
+            trailing: TextButton(
+              onPressed: () => gainShadowBrandFlow(context),
+              child: Text(l10n.shadowBrandAdd),
+            ),
+          ),
+          EmptyHint(l10n.shadowBrandNone),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(
+          l10n.shadowBrandSection,
+          trailing: PopupMenuButton<bool>(
+            tooltip: l10n.moreActions,
+            onSelected: (_) => loseShadowBrandFlow(context),
+            itemBuilder: (context) => [
+              PopupMenuItem<bool>(
+                value: true,
+                child: Text(context.l10n.loseBrandMenu),
+              ),
+            ],
+          ),
+        ),
+        Text(l10n.brandCardRank(inversionRankCap(character), inversionXp)),
+        const SizedBox(height: 4),
+        Text(
+          l10n.brandCardImprint,
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: theme.colorScheme.outline),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 16,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l10n.inversionsKnown(knownInversions(character).length),
+                style: theme.textTheme.titleSmall),
+            FilledButton.tonal(
+              // Preselect the Title track only while the Shadow Branded
+              // title is in progress — its list is where inversions count
+              // in full; otherwise the purchase page says where XP goes.
+              onPressed: () => _addAdvance(context,
+                  initialType: advanceTypeTechnique,
+                  initialGroup: categoryInversions,
+                  initialTrack:
+                      currentTitle == titleShadowBranded ? trackTitle : null),
+              child: Text(l10n.buyInversion),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Deletes an advance (refunding its XP). Removing a row takes its credit
+  /// out where it sat in the purchase order, which can lower the school
+  /// rank or reopen a completed title — so when it would, say so first.
+  Future<void> _removeAdvance(BuildContext context, Advance advance) async {
+    final warning = progressChangeLines(context, [advance]);
+    if (warning.isNotEmpty) {
+      final confirmed = await confirmDialog(
+        context,
+        title: context.l10n.progressRemoveTitle(trData(advance.name)),
+        body: warning.join('\n'),
+        confirmLabel: context.l10n.remove,
+      );
+      if (!confirmed || !context.mounted) return;
+    } else {
+      // No progress warning to confirm: the phone guard asks instead (never
+      // both).
+      if (!await confirmRemoveOnCompact(context, trData(advance.name))) {
+        return;
+      }
+      if (!context.mounted) return;
+    }
+    final index =
+        character.advanceStack.indexWhere((a) => identical(a, advance));
+    if (index < 0) return;
+    character.advanceStack.removeAt(index);
     character.touch();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -533,19 +752,31 @@ class AdvancementTab extends StatelessWidget {
         SectionHeader(context.l10n.advancesTakenSection),
         if (character.advanceStack.isEmpty)
           EmptyHint(context.l10n.noAdvancesYet),
-        for (var i = character.advanceStack.length - 1; i >= 0; i--)
+        for (final advance in character.advanceStack.reversed)
           ListTile(
             dense: true,
             visualDensity: VisualDensity.compact,
-            title: Text(trData(character.advanceStack[i].name)),
+            title: Text(trData(advance.name)),
             subtitle: Text(context.l10n.advanceSubtitle(
-                trData(character.advanceStack[i].type),
-                trData(character.advanceStack[i].track),
-                character.advanceStack[i].cost)),
-            trailing: IconButton(
-              tooltip: context.l10n.remove,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _removeAdvance(context, i),
+                trData(advance.type), trData(advance.track), advance.cost)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // A lost technique can be given back (GM's call) — with or
+                // without a brand.
+                if (advance.isLostTechnique)
+                  IconButton(
+                    tooltip: context.l10n.restoreLost,
+                    icon: const Icon(Icons.restore),
+                    onPressed: () =>
+                        restoreLostTechniqueFlow(context, advance),
+                  ),
+                IconButton(
+                  tooltip: context.l10n.remove,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _removeAdvance(context, advance),
+                ),
+              ],
             ),
           ),
       ],

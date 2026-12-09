@@ -160,5 +160,14 @@
         },
         "xp_cost": 3,
         "rarity_modifier": 3
+    },
+    {
+        "name": "Woodwasp Pattern",
+        "reference": {
+            "book": "HoS",
+            "page": 99
+        },
+        "xp_cost": 5,
+        "rarity_modifier": 2
     }
 ]

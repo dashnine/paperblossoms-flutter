@@ -53,7 +53,7 @@ class Page6Ancestry extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        QuestionHeader(wizard.isSamurai
+        QuestionHeader(wizard.samuraiRules
             ? context.l10n.wizQ17Parents
             : context.l10n.wizQ17Raised),
         WizDropdown(
@@ -73,6 +73,8 @@ class Page6Ancestry extends StatelessWidget {
           ..._horAncestry(context)
         else if (wizard.isSamurai)
           ..._samuraiAncestry(context)
+        else if (wizard.isNingyo)
+          ..._ningyoHeirloom(context)
         else
           ..._roninBond(context),
       ],
@@ -90,6 +92,23 @@ class Page6Ancestry extends StatelessWidget {
       decoration: InputDecoration(labelText: context.l10n.describeIt),
       onChanged: onChanged,
     );
+  }
+
+  /// A ningyo's Question 18 (Core p. 306): one inherited item of rarity 5
+  /// or lower in place of a heritage roll.
+  List<Widget> _ningyoHeirloom(BuildContext context) {
+    return [
+      QuestionHeader(context.l10n.wizQ18Ningyo),
+      WizDropdown(
+        label: context.l10n.inheritedItemLabel,
+        value: wizard.ningyoHeirloom,
+        options: WizardState.ningyoHeirloomOptions(),
+        onChanged: (value) {
+          wizard.ningyoHeirloom = value;
+          onChanged();
+        },
+      ),
+    ];
   }
 
   List<Widget> _roninBond(BuildContext context) {
@@ -144,16 +163,16 @@ class Page6Ancestry extends StatelessWidget {
     for (final set in school?.startingOutfit ?? const []) {
       if (set.options.length == 1) {
         final only = set.options.single as String;
-        if (only.isEmpty ||
-            WizardState.equipmentSpecialOptions(only) != null ||
-            only == 'Yumi and quiver of arrows with three special arrows') {
+        if (only.isEmpty || WizardState.equipmentSpecialOptions(only) != null) {
           continue;
         }
-        names.add(only);
+        names.addAll(WizardState.outfitItemNames(only));
       }
     }
-    names.addAll(
-        [for (final choice in wizard.equipChoices) if (choice.isNotEmpty) choice]);
+    names.addAll([
+      for (final choice in wizard.equipChoices)
+        if (choice.isNotEmpty) ...WizardState.outfitItemNames(choice)
+    ]);
     names.addAll([
       for (final choice in wizard.equipSpecialChoices)
         if (choice.isNotEmpty) choice
@@ -300,6 +319,9 @@ class Page6Ancestry extends StatelessWidget {
       if (entry.otherEffects.instructions.isNotEmpty)
         Text(trData(entry.otherEffects.instructions)),
       if (auto != null) Text(context.l10n.grantedLabel(trData(auto))),
+      if (entry.otherEffects.grants.isNotEmpty)
+        Text(context.l10n
+            .grantedLabel(entry.otherEffects.grants.map(trData).join(' · '))),
     ];
 
     void primaryDropdown(String label) {
@@ -335,6 +357,18 @@ class Page6Ancestry extends StatelessWidget {
                   onChanged();
                   return;
                 }
+              }
+              // A plain choice with no printed die ranges (Shadowy
+              // Enforcer's Fitness or Skulduggery): pick one evenly.
+              if (options.isNotEmpty &&
+                  entry.otherEffects.outcomes
+                      .every((o) => o.rollMin == 0 && o.rollMax == 0)) {
+                wizard
+                  ..q18OtherEffects = options[_random.nextInt(options.length)]
+                  ..q18Secondary = ''
+                  ..q18Special1 = ''
+                  ..q18Special2 = '';
+                onChanged();
               }
             },
           ),
@@ -477,6 +511,63 @@ class Page6Ancestry extends StatelessWidget {
             label: context.l10n.itemLabel,
             value: wizard.q18Secondary,
             options: _itemOptionsFor('another item', maxRarity: 6),
+            onChanged: (value) {
+              wizard.q18Secondary = value;
+              onChanged();
+            },
+          ));
+        }
+      case HeritageEffectKind.grant:
+        break; // nothing to choose: the Granted line says it all
+      case HeritageEffectKind.itemChoice:
+        widgets.add(WizDropdown(
+          label: context.l10n.itemLabel,
+          value: wizard.q18Secondary,
+          options: _itemOptionsFor('another item'),
+          onChanged: (value) {
+            wizard.q18Secondary = value;
+            onChanged();
+          },
+        ));
+      case HeritageEffectKind.techniqueOrSkill:
+        if (wizard.heritageTechniqueHeld) {
+          // The school already teaches it: a skill instead.
+          primaryDropdown(context.l10n.bonusSkill);
+        } else {
+          widgets.add(Text(context.l10n
+              .grantedLabel(trData(entry.otherEffects.technique))));
+        }
+      case HeritageEffectKind.unheldSkill:
+        widgets.add(WizDropdown(
+          label: context.l10n.bonusSkill,
+          value: wizard.q18OtherEffects,
+          options:
+              wizard.unheldSkillOptions(except: wizard.q18OtherEffects),
+          onChanged: (value) {
+            wizard.q18OtherEffects = value;
+            onChanged();
+          },
+        ));
+      case HeritageEffectKind.shadowBrand:
+        widgets.add(CheckboxListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(context.l10n.wizBrandAccept),
+          value: wizard.heritageBrandAccepted,
+          onChanged: (value) {
+            wizard
+              ..q18OtherEffects =
+                  value == true ? heritageEffectShadowBrand : ''
+              ..q18Secondary = '';
+            onChanged();
+          },
+        ));
+        if (wizard.heritageBrandAccepted) {
+          widgets.add(WizDropdown(
+            label: context.l10n.freeInversionLabel,
+            value: wizard.q18Secondary,
+            options: wizard.heritageInversionOptions(),
             onChanged: (value) {
               wizard.q18Secondary = value;
               onChanged();

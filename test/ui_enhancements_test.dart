@@ -150,6 +150,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Remove').first);
+      await tester.pumpAndSettle();
+      // Phone width: a trash can asks before it deletes.
+      expect(find.text('Remove Katana?'), findsOneWidget);
+      expect(character.equipment, hasLength(1));
+      await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
       // Let the snackbar finish animating in before tapping its action.
       await tester.pumpAndSettle();
       expect(character.equipment, isEmpty);

@@ -365,6 +365,60 @@ void main() {
           isFalse);
     });
 
+    test('the Astradhari title unlocks its category, rank-gated', () {
+      // Characterises the title -> category gate before it is generalised.
+      Set<String> legal() => {for (final t in legalTechniques(character)) t.name};
+      expect(legal(), isNot(contains(repeatableTechnique)));
+      expect(legal(), isNot(contains('Countering Mantra')));
+
+      character.titles = [titleAstradhari];
+      expect(legal(), contains(repeatableTechnique)); // rank 1
+      expect(legal(), isNot(contains('Countering Mantra'))); // rank 4
+
+      // An earlier Astradhari title keeps the category open after a later
+      // title is taken (the gate is "holds the title", not "latest title").
+      character.titles = [titleAstradhari, 'Deathseeker'];
+      expect(legal(), contains(repeatableTechnique));
+
+      // School rank 4 opens the rank-4 mantra.
+      character.titles = [titleAstradhari];
+      character.advanceStack = [
+        for (final cost in rankXpThresholds.take(3))
+          Advance(
+              type: advanceTypeSkill,
+              name: 'Command',
+              track: trackCurriculum,
+              cost: cost * 2), // doubled: full or half credit both clear it
+      ];
+      expect(recalcRank(character).rank, 4);
+      expect(legal(), contains('Countering Mantra'));
+    });
+
+    test('a school without Inversions sees none of them', () {
+      final names = {for (final t in legalTechniques(character)) t.name};
+      final inversions = gameData.techniquesByGroup('Inversions', maxRank: 5);
+      expect(inversions, isNotEmpty);
+      for (final t in inversions) {
+        expect(names, isNot(contains(t.name)), reason: t.name);
+      }
+    });
+
+    test('an Ishiken buys inversions up to school rank, at full credit', () {
+      character.school = 'Ishiken Initiate School';
+      final names = {for (final t in legalTechniques(character)) t.name};
+      expect(names, contains('One within the Void')); // rank 1
+      expect(names, isNot(contains('Distance Distorted'))); // rank 2
+      expect(gameData.techniqueByName('One within the Void')!.xp, 6);
+
+      // In curriculum at rank 1: full 6. A rank-2 inversion bought early is
+      // outside the rank-1 group bound: half.
+      character.advanceStack = [technique('One within the Void')];
+      expect(recalcRank(character).curriculumXP, 6);
+      character.advanceStack.add(technique('Distance Distorted'));
+      expect(recalcRank(character).curriculumXP, 9);
+      expect(xpSpent(character), 12);
+    });
+
     test('removeRestrictions returns everything', () {
       expect(legalTechniques(character, removeRestrictions: true).length,
           gameData.techniques.length);

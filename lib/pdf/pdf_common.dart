@@ -6,10 +6,12 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../character.dart';
 import '../data_l10n.dart';
+import '../derived_stats.dart';
 import '../game_data.dart';
 import '../item.dart';
 import '../l10n/app_localizations.dart';
 import '../rules_constants.dart';
+import '../shadow_brand.dart';
 
 const pdfAccent = PdfColor.fromInt(0xFFB03060); // sakuraDeep
 const pdfLight = PdfColor.fromInt(0xFFF3E3EA);
@@ -112,8 +114,13 @@ List<pw.Widget> itemDescriptions(Iterable<Item> items) {
 // lays out abilities, techniques and advantages/disadvantages. [name] is
 // the canonical English key (descriptions stay keyed by it); display is
 // translated here.
-pw.Widget entryBlock(String name, String meta) {
-  final desc = longDescFor(name);
+///
+/// [fallbackDesc] stands in when the user has imported no description for
+/// [name]; [numbered] adds a numbered list under the text.
+pw.Widget entryBlock(String name, String meta,
+    {String fallbackDesc = '', List<String> numbered = const []}) {
+  final imported = longDescFor(name);
+  final desc = imported.isEmpty ? fallbackDesc : imported;
   return pw.Padding(
     padding: const pw.EdgeInsets.only(bottom: 6),
     child: pw.Column(
@@ -137,8 +144,34 @@ pw.Widget entryBlock(String name, String meta) {
             padding: const pw.EdgeInsets.only(top: 1),
             child: pw.Text(desc, style: const pw.TextStyle(fontSize: 9)),
           ),
+        for (var i = 0; i < numbered.length; i++)
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(top: 1, left: 8),
+            child: pw.Text('${i + 1}.  ${numbered[i]}',
+                style: const pw.TextStyle(fontSize: 9)),
+          ),
       ],
     ),
+  );
+}
+
+/// What the sheet prints for the shadow brand (Hand of Secrets p. 107): the
+/// rule reminder, and the known inversions in a fixed order to number —
+/// at a table without the app, the Unstable Imprint is rolled on that list.
+({String summary, List<String> inversions}) shadowBrandSheetLines(
+        Character c, AppLocalizations l10n) =>
+    (summary: l10n.shadowBrandSummary, inversions: knownInversions(c));
+
+/// One ability on the sheet. The shadow brand is the only one with text of
+/// the app's own and a list; every other ability is a plain [entryBlock].
+pw.Widget abilityBlock(Character c, String ability, AppLocalizations l10n) {
+  if (ability != abilityShadowBrand) return entryBlock(ability, '');
+  final lines = shadowBrandSheetLines(c, l10n);
+  return entryBlock(
+    ability,
+    '$shadowBrandRefBook p.$shadowBrandRefPage',
+    fallbackDesc: lines.summary,
+    numbered: [for (final name in lines.inversions) trData(name)],
   );
 }
 
@@ -334,13 +367,23 @@ List<MapEntry<String, List<String>>> groupTechniques(List<String> names) {
 
 /// Meta line for one technique listed under its category sub-header — rank
 /// and reference only; the category itself is the sub-header.
-String techniqueMeta(String name, AppLocalizations l10n) {
+///
+/// [mistsong] tags a Mistsinger's free Water invocation, which may be
+/// performed with Performance instead of Theology.
+String techniqueMeta(String name, AppLocalizations l10n,
+    {bool mistsong = false}) {
   final technique = gameData.techniqueByName(name);
   return [
     if (technique?.rank != null) l10n.rankN(technique!.rank),
     if ('${technique?.reference ?? ''}'.isNotEmpty) '${technique!.reference}',
+    if (mistsong) l10n.mistsongTag,
   ].join(' · ');
 }
+
+/// The mistsongs of [c] (empty for any other school), for tagging the
+/// sheet's technique lines.
+Set<String> sheetMistsongs(Character c) =>
+    hasMistsongs(c) ? mistsongs(c).toSet() : const {};
 
 /// The Core ring × skill-group approach verbs as a compact reference
 /// table. Fixed-size content, so both structured-sheet orientations can

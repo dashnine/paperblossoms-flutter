@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../character.dart';
 import '../data_l10n.dart';
 import '../game_data.dart';
+import '../helpers.dart';
 import '../l10n/l10n.dart';
 import '../theme.dart';
 import '../widgets/int_spinner.dart';
@@ -13,7 +14,9 @@ import 'add_bond_page.dart';
 class BondsTab extends StatelessWidget {
   const BondsTab({super.key});
 
-  void _removeBond(BuildContext context, CharacterBond bond) {
+  Future<void> _removeBond(BuildContext context, CharacterBond bond) async {
+    if (!await confirmRemoveOnCompact(context, trData(bond.name))) return;
+    if (!context.mounted) return;
     final index = character.bonds.indexOf(bond);
     if (index < 0) return;
     character.bonds.removeAt(index);

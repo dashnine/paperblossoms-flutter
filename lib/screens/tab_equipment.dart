@@ -4,6 +4,7 @@ import '../character.dart';
 import '../data_l10n.dart';
 import '../game_data.dart';
 import '../item.dart';
+import '../helpers.dart';
 import '../l10n/l10n.dart';
 import '../layout.dart';
 import '../rules_constants.dart';
@@ -54,12 +55,17 @@ class EquipmentTab extends StatelessWidget {
         },
       );
 
-  void _remove(BuildContext context, Item item) =>
+  Future<void> _remove(BuildContext context, Item item) =>
       _removeGroup(context, [item]);
 
   /// Removes [items] (a weapon's grip rows, or a single item) together, with
   /// a single undo that restores them at their original positions.
-  void _removeGroup(BuildContext context, List<Item> items) {
+  Future<void> _removeGroup(BuildContext context, List<Item> items) async {
+    if (items.isEmpty) return;
+    if (!await confirmRemoveOnCompact(context, trData(items.first.name))) {
+      return;
+    }
+    if (!context.mounted) return;
     final entries = <({int index, Item item})>[];
     for (final item in items) {
       final index = character.equipment.indexOf(item);

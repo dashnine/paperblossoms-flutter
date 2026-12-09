@@ -476,10 +476,12 @@ const masteryAbilityTemplates = <AbilityTemplate>[
 ];
 
 /// Affiliation strings seen in the bundled data beyond the clan list: gaijin
-/// factions match region subtypes, Rōnin gates the rōnin/peasant path, and
-/// clanless schools are reachable only via the "unrestricted" checkbox.
+/// factions match region subtypes, Rōnin gates the rōnin/peasant path, Ningyo
+/// gates the ningyo path (Hand of Secrets p. 91), and clanless schools are
+/// reachable only via the "unrestricted" checkbox.
 const extraAffiliations = [
   'Rōnin',
+  'Ningyo',
   'The Imperial Families',
   'Ivory Kingdoms',
   'Qamarist',

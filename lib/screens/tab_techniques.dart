@@ -15,12 +15,18 @@ class TechniquesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final names = knownTechniques(character);
+    // A Mistsinger's mistsongs use Performance instead of Theology: worth a
+    // tag at the table.
+    final songs = hasMistsongs(character)
+        ? mistsongs(character).toSet()
+        : const <String>{};
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         SectionHeader(context.l10n.techniquesSection),
         if (names.isEmpty) EmptyHint(context.l10n.noTechniquesYet),
-        for (final name in names) _TechniqueCard(name: name),
+        for (final name in names)
+          _TechniqueCard(name: name, mistsong: songs.contains(name)),
       ],
     );
   }
@@ -28,8 +34,9 @@ class TechniquesTab extends StatelessWidget {
 
 class _TechniqueCard extends StatelessWidget {
   final String name;
+  final bool mistsong;
 
-  const _TechniqueCard({required this.name});
+  const _TechniqueCard({required this.name, this.mistsong = false});
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +57,7 @@ class _TechniqueCard extends StatelessWidget {
                 if (tech.reference.book.isNotEmpty) '${tech.reference}',
                 if (tech.restriction.isNotEmpty)
                   context.l10n.restrictionLabel(tech.restriction),
+                if (mistsong) context.l10n.mistsongTag,
               ].join(' · '))
             else
               Text(context.l10n.customOrUnknownTechnique),

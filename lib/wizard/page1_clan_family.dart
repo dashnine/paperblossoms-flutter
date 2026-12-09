@@ -31,6 +31,7 @@ class Page1ClanFamily extends StatelessWidget {
                   characterTypeRonin,
                   'Peasant',
                   characterTypeGaijin,
+                  characterTypeNingyo,
                 ],
           onChanged: (value) {
             wizard.setCharacterType(value);
@@ -39,6 +40,8 @@ class Page1ClanFamily extends StatelessWidget {
         ),
         if (wizard.isSamurai)
           ..._samuraiQuestions(context)
+        else if (wizard.isNingyo)
+          ..._ningyoQuestions(context)
         else if (wizard.horMode)
           ..._horRoninQuestions(context)
         else
@@ -101,6 +104,65 @@ class Page1ClanFamily extends StatelessWidget {
           },
         ),
       ],
+    ];
+  }
+
+  /// A ningyo (Core p. 306): the ring and skill of the clan whose lands they
+  /// grew up in with a status of their choice, and the Rokugani peasant
+  /// family (+1 any ring, +1 to two Trade skills, Glory 25, 10 zeni).
+  List<Widget> _ningyoQuestions(BuildContext context) {
+    final l10n = context.l10n;
+    final clanData = gameData.clanByName(wizard.ningyoClan);
+    return [
+      QuestionHeader(l10n.wizQ1Ningyo),
+      WizDropdown(
+        label: l10n.clanLabel,
+        value: wizard.ningyoClan,
+        options: [for (final clan in gameData.clans) clan.name],
+        onChanged: (value) {
+          wizard.ningyoClan = value;
+          onChanged();
+        },
+      ),
+      if (clanData != null)
+        Text(l10n.ningyoClanLine(
+            trData(clanData.ringIncrease), trData(clanData.skillIncrease))),
+      WizDropdown(
+        label: l10n.statusLabel,
+        value: '${wizard.ningyoStatus}',
+        options: [
+          for (var status = WizardState.ningyoStatusMin;
+              status <= WizardState.ningyoStatusMax;
+              status++)
+            '$status'
+        ],
+        onChanged: (value) {
+          wizard.ningyoStatus =
+              int.tryParse(value) ?? WizardState.ningyoStatusMin;
+          onChanged();
+        },
+      ),
+      QuestionHeader(l10n.wizQ2Ningyo),
+      Text(l10n.ningyoFamilyLine),
+      WizDropdown(
+        label: l10n.familyRingIncrease,
+        value: wizard.ningyoRing,
+        options: gameData.ringNames(),
+        onChanged: (value) {
+          wizard.ningyoRing = value;
+          onChanged();
+        },
+      ),
+      for (var slot = 0; slot < 2; slot++)
+        WizDropdown(
+          label: l10n.ningyoTradeSkillN(slot + 1),
+          value: wizard.ningyoTradeSkills[slot],
+          options: wizard.ningyoTradeSkillOptions(slot),
+          onChanged: (value) {
+            wizard.ningyoTradeSkills[slot] = value;
+            onChanged();
+          },
+        ),
     ];
   }
 

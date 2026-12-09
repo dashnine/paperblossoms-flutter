@@ -9,6 +9,7 @@ import '../game_data_models.dart';
 import '../l10n/l10n.dart';
 import '../layout.dart';
 import '../rules_constants.dart';
+import '../shadow_brand.dart';
 import '../theme.dart';
 
 /// Purchase an advance (port of AddAdvanceDialog): pick Skill/Ring/Technique,
@@ -27,12 +28,17 @@ class AddAdvancePage extends StatefulWidget {
   /// title advancement row.
   final String? initialTrack;
 
+  /// Optional free-advance reason, which also selects the Free track: a
+  /// grant the rules give without XP (a Mistsinger's mistsong).
+  final String? initialReason;
+
   const AddAdvancePage(
       {super.key,
       this.initialType,
       this.initialOption,
       this.initialGroup,
-      this.initialTrack});
+      this.initialTrack,
+      this.initialReason});
 
   @override
   State<AddAdvancePage> createState() => _AddAdvancePageState();
@@ -57,6 +63,10 @@ class _AddAdvancePageState extends State<AddAdvancePage> {
     _selection = widget.initialOption;
     _groupFilter = widget.initialGroup ?? '';
     _track = widget.initialTrack ?? trackCurriculum;
+    if (widget.initialReason != null) {
+      _track = 'Free';
+      _reasonController.text = widget.initialReason!;
+    }
     if (_type == advanceTypeTechnique && widget.initialOption != null) {
       final tech = gameDataTechnique(widget.initialOption!);
       if (tech != null) {
@@ -213,6 +223,39 @@ class _AddAdvancePageState extends State<AddAdvancePage> {
         advanceTypeRing => context.l10n.advTypeRing,
         _ => context.l10n.advTypeTechnique,
       };
+
+  /// Where the XP of the current selection would count: the judgement the
+  /// rank and title math will make once the advance is on the list. Null
+  /// for a free advance (nothing is spent).
+  ({String text, bool warn})? _creditLine(int cost) {
+    final l10n = context.l10n;
+    final credit = advanceCredit(character,
+        type: _type, name: _selection!, track: _track, cost: cost);
+    return switch (credit.target) {
+      CreditTarget.schoolRank => (
+          text: credit.listed
+              ? l10n.creditFull(credit.rank)
+              : l10n.creditHalf(credit.counted, credit.rank),
+          warn: false
+        ),
+      CreditTarget.title => (
+          text: credit.listed
+              ? l10n.creditTitleFull(trData(credit.title))
+              : l10n.creditTitleHalf(credit.counted, trData(credit.title)),
+          warn: false
+        ),
+      CreditTarget.nowhere => (text: l10n.creditNoTitle, warn: true),
+      CreditTarget.free => null,
+    };
+  }
+
+  /// The selected technique is on record as lost (a shadow brand taken in
+  /// play): it can be restored from the advance list instead of re-bought.
+  bool get _selectionWasLost =>
+      _type == advanceTypeTechnique &&
+      _selection != null &&
+      character.advanceStack
+          .any((a) => a.isLostTechnique && a.name == _selection);
 
   void _submit() {
     final cost = _isFree ? 0 : (_cost() ?? 0);
@@ -437,9 +480,30 @@ class _AddAdvancePageState extends State<AddAdvancePage> {
           if (error != null)
             Text(error,
                 style: TextStyle(color: Theme.of(context).colorScheme.error))
-          else if (!_isFree && cost != null)
+          else if (!_isFree && cost != null) ...[
             Text(context.l10n.costXp(cost),
                 style: Theme.of(context).textTheme.titleMedium),
+            if (_creditLine(cost) case final credit?)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  credit.text,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: credit.warn
+                          ? Theme.of(context).colorScheme.error
+                          : Theme.of(context).colorScheme.outline),
+                ),
+              ),
+          ],
+          if (error == null && _selectionWasLost)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                context.l10n.rebuyLostWarning,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.tertiary),
+              ),
+            ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: error == null ? _submit : null,

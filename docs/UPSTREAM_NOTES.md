@@ -1176,3 +1176,161 @@ Deliberately not added:
   stays Core Chapter 8 only, as it did for Dark Tides and Deathly Turns.
 - LoW's wartime random-encounter tables, adventure seed and lore sections
   (no character data).
+
+## 84. Hand of Secrets content added here (beyond upstream)
+
+Upstream carries nothing from Hand of Secrets (Edge Studio ESL5R20EN, 178
+pages; printed page = PDF index, i.e. 1-based PDF page N+1; the PDF is
+AES-encrypted with an empty password, and its tables and symbol-bearing
+text have to be read from rendered pages). Added in this app with book
+code `HoS`:
+
+- `clans.json`: the **Wasp** minor clan (+1 Fire, +1 Martial Arts [Ranged],
+  Status 27) and its one family, **The People of Wasp Castle** (p. 81).
+- `schools.json`: ten schools (pp. 82-91) — Asako Path of Man Adept Order,
+  Bayushi Warden of the Grove School, Doji Arbiter School, Kitsuki Vigilant
+  School, Shosuro Actor Tradition, Soshi Thief-Catcher School, Storm Fleet
+  "Opportunist" School, Wasp Bounty Hunter School, Wasp Woodgrove Bowyer
+  Tradition, and White Shore Ningyo Mistsinger Order (`"clan": "Ningyo"`).
+- `techniques.json`: 21 techniques (pp. 100-114): two General, four Close
+  Combat and three Ranged Combat kata, two rituals, one Water invocation
+  and nine inversions (6 XP each, ranks 1-3).
+- `advantages_disadvantages.json`: seven traits (pp. 92-95).
+- `weapons.json`: Yawara, Sasumata, Tsukubō (p. 98); `personal_effects.json`:
+  five magistrate tools (p. 97) plus four outfit-only rows;
+  `item_patterns.json`: Woodwasp Pattern (p. 99).
+- `titles.json`: nine titles (pp. 140-143).
+- `samurai_heritage.json`: the seven-row heritage table (p. 96), source
+  `HoS`.
+- `npc/*.json`: the NPC Tool Kit (pp. 148-152): demeanors `Loyal (HoS)` and
+  `Curious`, four templates, four profiles.
+- `hor/hor_bans.json`: `HoS` in `school_books` (the campaign documents do
+  not mention the book; its schools are withheld like other unlisted
+  books', everything else stays available).
+
+App-side extensions this needed (none changes how existing data parses):
+
+- **Shadow brands** (pp. 106-109). `Character.shadowBrand` is saved as
+  `shadow_brand`, only when true. A brand opens the Inversions category to
+  XP purchase up to school rank, teaches one free rank 1 inversion (a
+  cost-0 advance on the track `Shadow Brand`), and shows as a pseudo-ability
+  with a built-in summary. A brand is not a title, so the Advancement tab
+  gives it a section of its own, shown for every character: that is where
+  one is added by hand, and where a branded character buys inversions or
+  loses the brand. Losing it in play retypes every inversion's
+  advance row to the new advance type `Lost Technique` instead of deleting
+  it, so XP spent, school rank and completed titles are untouched and each
+  row can be restored; the rank and title math credits such a row as the
+  technique it was. The Advancement tab's delete now previews any change of
+  school rank or reopened title before it happens (for every advance).
+- **Title effects.** `titleGrants` gains `Jade Magistrate (HoS)` and
+  `Shadow Watch` (Dark Secret); `titleTechniqueGrants` gives Kagenari
+  Master its two invocations as cost-0 advances; Shadow Branded gains the
+  brand with the title. Title awards (`social_awards`, parsed since the
+  port but shown nowhere) are now displayed and can be applied when a title
+  is added, never automatically.
+- **Heritage effects.** `other_effects.grants` (traits a result always
+  gives) and `other_effects.technique`, plus five effect types: `Grant`,
+  `Item`, `Technique or Skill`, `Unheld Skill`, `Shadow Brand`.
+- **Ningyo.** A fifth wizard character type applying Core p. 306's
+  alterations (Q1 any clan's ring and skill with status 20-24; Q2 the
+  peasant family; Q3 a `Ningyo` school; Q5 a past; Q7 skipped; Q18 one
+  item of rarity 5 or lower), and the samurai rule for every other
+  question. The finished character has clan `Ningyo`, no family, heritage
+  `None`.
+- **Mistsongs.** A Mistsinger's free Water invocations are cost-0 advances
+  on the track `Mistsong`, counted against school rank.
+- **Starting sets.** A starting-technique set naming a lone group (the
+  Mistsinger's "Water Invocations", and the four Isawa Tensai schools'
+  element) is now a pick rather than a phantom technique of that name;
+  `WizardState.outfitBundles` expands multi-item outfit options
+  (Kitsuki Vigilant's "Bandolier of Five Shuriken" and "Yumi and Quiver of
+  Arrows", and the existing Student of the Talon bow bundle, whose arrows
+  now resolve to the real `[Arrow]` rows).
+- **NPC templates** may raise several rings (`rings`, the old `ring`
+  still parses) and carry an `equipment_note`.
+
+Deliberately not added:
+
+- The twelve named setting NPCs and the Faceless Shadow of the adventure
+  (the GM tool takes the Tool Kit only).
+- The six example poisons (p. 145): no price or rarity to make them items.
+- The mystery Opportunity table (p. 116) and the Loyalty trifling breaches
+  (pp. 146-147): the app has no surface for reference tables.
+- The optional rule "Claimed by the Nothing" (p. 107) and the temporary
+  brand a Kagenari Master can bestow (p. 142): the latter is recorded with
+  the Shadow brand section's Add button and removed when it fades.
+- Applying an item pattern's stat changes to an item (Woodwasp included):
+  not supported for any of the 19 patterns.
+
+## 85. Hand of Secrets quirks and rulings (as built)
+
+Book quirks, kept or normalized as noted:
+
+- **Jade Magistrate** (p. 141) is stored as `Jade Magistrate (HoS)`. The
+  bare name already belongs to the Heroes of Rokugan campaign title, which
+  saved characters reference; nothing existing was renamed or migrated.
+- **Loyal** (p. 148) is stored as the NPC demeanor `Loyal (HoS)`: Core
+  p. 326 already has a creature demeanor "Loyal" with other modifiers, and
+  saved NPCs name demeanors by bare name. **Curious** is printed only on
+  the ningyo profile (p. 152), with no description or unmasking.
+- **Spy Network** (distinction, p. 92) shares its name with the Daidoji
+  Spymaster mastery ability; descriptions and translations key on the bare
+  name, so the two share one combined text.
+- Curriculum type labels: the Asako rank 2 "Rank 1-2 Rituals" row is typed
+  "Technique" and the Justicar's "Battle in the Mind" row "Tech. Grp."; the
+  data uses the type each name resolves to.
+- Curriculum names are printed in casings and wordings the data does not
+  use ("All In Jest", "Pin The Fan", "Truth Burns Through Lies", "Battle In
+  The Mind", "Martial Arts [melee]", "The Earth Needs No Eyes", "Courage of
+  the Seven Thunders"); the existing data names are used.
+- Special access follows what the engine needs. The Soshi rank 3 "Rank 1-3
+  Ninjutsu" row prints no mark but the school has no Ninjutsu access, so it
+  is flagged (cf. #26). The Doji rank 1 "Truth Burns through Lies" row
+  prints a mark it does not need; the mark is kept as printed.
+- The Wasp Bounty Hunter's combined "General Kata and Ranged Combat Kata"
+  rows and the Kagenari Master's "Air and Water invocations" row are two
+  `technique_group` rows each.
+- The Soshi Thief-Catcher's "Shūji (choose one)" lists one option; it is a
+  fixed starting technique.
+- **Drinking Deep of Crystalline Waters** is headed "Air, Rank 2" inside
+  the Water invocation section, with a Theology (Water) check; filed under
+  Water Invocations.
+- **Deceptive Reflection** carries the restriction `Yōkai` as printed; the
+  app does not enforce restrictions on purchases.
+- The Jade Magistrate's Gentle Guidance prints a success symbol where the
+  kind of die should be ("two kept [success] set to [opportunity]").
+- **Cutlass** (Storm Fleet outfit) has no printed profile: an outfit-only
+  item without stats. The Bounty Hunter's "small knife" is the Knife.
+- NPC Tool Kit: all four profiles are printed as minions (including the
+  conflict rank 4/4 Overworked Magistrate); "Distain for Honor" is stored
+  as Disdain for Honor (Fire on the Fledgling Shinobi, Void on the Wasp
+  template, as printed) and the template's "Chip on the Shoulder" as Chip
+  on Their Shoulder; the templates give no example technique picks, and
+  their "add/replace 1" minimums (Shadow-Branded: 1-2 inversions, Dark
+  Secret) are not enforced.
+
+Rulings the app adopts where the book leaves room:
+
+1. A brand alone lets a character buy inversions with XP (p. 108, and the
+   Shadow Branded title's immediate effect on p. 143), gated by school
+   rank like every open category.
+2. Taking the Shadow Branded title while already branded gives no second
+   free inversion.
+3. Losing the brand in play takes every inversion, an Ishiken's
+   school-taught ones included (p. 107 as written). "GM waives the
+   penalty" keeps them, and every lost row can be restored.
+4. A lost inversion stays lost through a new brand, which brings a fresh
+   free rank 1 pick; "Restore previous brand" gives everything back
+   instead. Restoring a technique that was bought again removes the later
+   purchase, never the original.
+5. The Shadow Branded title's "Rank 1-3 Inversions" row opens purchases
+   only to a character who is branded or whose school teaches inversions;
+   Kagenari Master's two named inversions stay purchasable as printed.
+6. The Mistsinger uses its own printed outfit, not Core p. 306's.
+7. Under Heroes of Rokugan only the book's schools are withheld.
+8. Existing saves are never rewritten: an old Isawa Tensai character
+   keeps its phantom "Fire Invocations" technique entry.
+9. A ningyo's Question 1 defaults to the Unicorn (p. 91) but may be any
+   clan; Glory 25 and 10 zeni come from the peasant family whatever the
+   clan.

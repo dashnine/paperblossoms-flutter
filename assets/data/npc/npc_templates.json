@@ -168,5 +168,279 @@
         "demeanor_options": [ "Assertive", "Gruff" ],
         "default_demeanor": "Assertive",
         "reference": { "book": "Core", "page": 311 }
+    },
+    {
+        "name": "Scorpion Clan Samurai",
+        "conflict_rank": {
+            "combat": 1,
+            "intrigue": 1
+        },
+        "rings": ["Air"],
+        "skill_groups": {
+            "Martial": 1,
+            "Social": 1
+        },
+        "suggested_advantages": [
+            {
+                "name": "Backup Plans",
+                "ring": "Water",
+                "groups": ["Martial"],
+                "types": ["Mental"]
+            },
+            {
+                "name": "Forbidden Knowledge [Any]",
+                "ring": "Fire",
+                "groups": ["Scholar"],
+                "types": ["Mental"]
+            },
+            {
+                "name": "Hidden Identity",
+                "ring": "Air",
+                "groups": ["Social"],
+                "types": ["Interpersonal", "Mental"]
+            }
+        ],
+        "suggested_disadvantages": [
+            {
+                "name": "Antagonistic",
+                "ring": "Air",
+                "groups": ["Social"],
+                "types": ["Interpersonal", "Infamy"]
+            },
+            {
+                "name": "Curse of Misfortune",
+                "ring": "Void",
+                "groups": ["Any"],
+                "types": ["Spiritual", "Curse"]
+            },
+            {
+                "name": "Unnecessary Cruelty",
+                "ring": "Earth",
+                "groups": ["Social"],
+                "types": ["Interpersonal", "Infamy"]
+            }
+        ],
+        "techniques": {
+            "categories": ["Kata", "Ninjutsu", "Shūji"],
+            "max": 2,
+            "default": []
+        },
+        "demeanor_options": ["Ambitious", "Loyal (HoS)", "Shrewd"],
+        "default_demeanor": "Ambitious",
+        "reference": {
+            "book": "HoS",
+            "page": 148
+        }
+    },
+    {
+        "name": "Wasp Clan Bounty Hunter",
+        "conflict_rank": {
+            "combat": 1,
+            "intrigue": 0
+        },
+        "rings": ["Fire"],
+        "skill_groups": {
+            "Martial": 1,
+            "Trade": 1
+        },
+        "suggested_advantages": [
+            {
+                "name": "Keen Eye",
+                "ring": "Water",
+                "groups": ["Martial", "Trade"],
+                "types": ["Physical"]
+            },
+            {
+                "name": "Principled",
+                "ring": "Void",
+                "groups": ["Social"],
+                "types": ["Mental", "Interpersonal"]
+            },
+            {
+                "name": "Relentless Tracker",
+                "ring": "Water",
+                "groups": ["Trade"],
+                "types": ["Physical"]
+            }
+        ],
+        "suggested_disadvantages": [
+            {
+                "name": "Chip on Their Shoulder",
+                "ring": "Fire",
+                "groups": ["Social"],
+                "types": ["Interpersonal"]
+            },
+            {
+                "name": "Disdain for Honor",
+                "ring": "Void",
+                "groups": ["Social"],
+                "types": ["Flaw", "Mental"]
+            },
+            {
+                "name": "Isolated",
+                "ring": "Water",
+                "groups": ["Scholar"],
+                "types": ["Flaw"]
+            }
+        ],
+        "techniques": {
+            "categories": ["Kata", "Ninjutsu"],
+            "max": 2,
+            "default": []
+        },
+        "demeanor_options": ["Assertive", "Gruff", "Loyal (HoS)"],
+        "default_demeanor": "Assertive",
+        "equipment_note": "Wasp Clan Bounty Hunter: add a yumi and a quiver of arrows; remove any sword category weapons.",
+        "reference": {
+            "book": "HoS",
+            "page": 149
+        }
+    },
+    {
+        "name": "Kolat Agent",
+        "conflict_rank": {
+            "combat": 0,
+            "intrigue": 2
+        },
+        "rings": ["Air", "Fire"],
+        "skill_groups": {
+            "Scholar": 1,
+            "Social": 1,
+            "Trade": 1
+        },
+        "suggested_advantages": [
+            {
+                "name": "Backup Plans",
+                "ring": "Water",
+                "groups": ["Martial"],
+                "types": ["Mental"]
+            },
+            {
+                "name": "Excellent Liar",
+                "ring": "Air",
+                "groups": ["Social"],
+                "types": ["Interpersonal"]
+            },
+            {
+                "name": "I Know Your Secrets",
+                "ring": "Fire",
+                "groups": ["Social"],
+                "types": ["Interpersonal"]
+            },
+            {
+                "name": "Well-Connected",
+                "ring": "Earth",
+                "groups": ["Social"],
+                "types": ["Interpersonal"]
+            }
+        ],
+        "suggested_disadvantages": [
+            {
+                "name": "Delusions of Grandeur",
+                "ring": "Earth",
+                "groups": ["Social"],
+                "types": ["Mental"]
+            },
+            {
+                "name": "Fanaticism",
+                "ring": "Fire",
+                "groups": ["Social"],
+                "types": ["Mental"]
+            },
+            {
+                "name": "Fool's Avarice",
+                "ring": "Earth",
+                "groups": ["Social"],
+                "types": ["Mental"]
+            },
+            {
+                "name": "Lack of Empathy",
+                "ring": "Air",
+                "groups": ["Social"],
+                "types": ["Mental"]
+            }
+        ],
+        "techniques": {
+            "categories": ["Ninjutsu", "Shūji"],
+            "max": 2,
+            "default": []
+        },
+        "demeanor_options": ["Ambitious", "Detached", "Shrewd"],
+        "default_demeanor": "Ambitious",
+        "reference": {
+            "book": "HoS",
+            "page": 149
+        }
+    },
+    {
+        "name": "Shadow-Branded",
+        "_comment": ["The book asks for 1-2 inversions and 0-2 ninjutsu (max 4 in all) and makes Dark Secret mandatory; neither minimum is enforced."],
+        "conflict_rank": {
+            "combat": 2,
+            "intrigue": 0
+        },
+        "rings": ["Air", "Void", "Water"],
+        "skill_groups": {
+            "Martial": 1,
+            "Scholar": 1,
+            "Trade": 1
+        },
+        "suggested_advantages": [
+            {
+                "name": "Accepts the End",
+                "ring": "Void",
+                "groups": ["Social"],
+                "types": ["Mental"]
+            },
+            {
+                "name": "Killer Instinct",
+                "ring": "Fire",
+                "groups": ["Martial"],
+                "types": ["Mental"]
+            },
+            {
+                "name": "Seemingly Untouchable",
+                "ring": "Air",
+                "groups": ["Martial"],
+                "types": ["Physical"]
+            }
+        ],
+        "suggested_disadvantages": [
+            {
+                "name": "Dark Secret",
+                "ring": "Void",
+                "groups": ["Social"],
+                "types": ["Interpersonal"]
+            },
+            {
+                "name": "Erosion of the Self",
+                "ring": "Void",
+                "groups": ["Social"],
+                "types": ["Mental", "Spiritual"]
+            },
+            {
+                "name": "Fanaticism",
+                "ring": "Fire",
+                "groups": ["Social"],
+                "types": ["Mental"]
+            },
+            {
+                "name": "Fugitive",
+                "ring": "Water",
+                "groups": ["Social"],
+                "types": ["Interpersonal", "Mental"]
+            }
+        ],
+        "techniques": {
+            "categories": ["Inversions", "Ninjutsu"],
+            "max": 4,
+            "default": []
+        },
+        "demeanor_options": ["Ambitious", "Loyal (HoS)", "Shrewd"],
+        "default_demeanor": "Ambitious",
+        "reference": {
+            "book": "HoS",
+            "page": 149
+        }
     }
 ]

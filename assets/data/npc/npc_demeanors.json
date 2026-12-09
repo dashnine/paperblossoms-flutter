@@ -103,5 +103,30 @@
         "name": "Cautious",
         "modifiers": { "Air": 2, "Earth": -2 },
         "reference": { "book": "Core", "page": 327 }
+    },
+    {
+        "name": "Loyal (HoS)",
+        "description": "Obeys orders unflinchingly, even at severe cost: notoriously difficult to dissuade, but easily provoked.",
+        "modifiers": {
+            "Earth": 1,
+            "Air": 1,
+            "Fire": -2
+        },
+        "unmasking": "Demonstration of Loyalty",
+        "reference": {
+            "book": "HoS",
+            "page": 148
+        }
+    },
+    {
+        "name": "Curious",
+        "modifiers": {
+            "Void": 2,
+            "Water": -2
+        },
+        "reference": {
+            "book": "HoS",
+            "page": 152
+        }
     }
 ]

@@ -3,6 +3,7 @@
 // recalcRank()/isInCurriculum()/isInTitle(), and dialog/addadvancedialog.cpp.
 // Kept UI-free so they are unit-testable against the Qt app's numbers.
 
+import 'advance.dart';
 import 'character.dart';
 import 'game_data.dart';
 import 'game_data_models.dart';
@@ -338,6 +339,24 @@ bool isInCurriculum(
 bool hasSchoolOfWaves(Character c) =>
     gameData.schoolByName(c.school)?.schoolAbility == schoolAbilityWaves;
 
+/// Whether the character's school ability is Song of the Mistsinger.
+bool hasMistsongs(Character c) =>
+    gameData.schoolByName(c.school)?.schoolAbility == schoolAbilityMistsinger;
+
+/// The character's mistsongs: the Water invocations learned free through
+/// the school ability, which may be performed with Performance instead of
+/// Theology. Identified by their advance track.
+List<String> mistsongs(Character c) => [
+      for (final advance in c.advanceStack)
+        if (advance.isTechnique && advance.track == trackMistsong)
+          advance.name
+    ];
+
+/// How many mistsongs the character is entitled to: one on choosing the
+/// school and one more each time the school rank rises.
+int mistsongAllowance(Character c) =>
+    hasMistsongs(c) ? recalcRank(c).rank : 0;
+
 /// Max purchasable rank for [skill]: 6 for a designated bonus curriculum skill
 /// once the School of Waves mastery ability (A Bottomless Ocean) is active at
 /// school rank > 5, otherwise the usual 5.
@@ -389,7 +408,10 @@ bool isInTitle(String value, String advType, String title) {
 /// when in-curriculum at the rank in effect at that point of the walk, else
 /// half (rounded); rank-up thresholds per the core book chart, resetting the
 /// in-rank XP each rank-up.
-RankResult recalcRank(Character c) {
+///
+/// [stack] substitutes another advance list for the character's own, to
+/// preview what removing or reordering rows would do (see [progressAfter]).
+RankResult recalcRank(Character c, {List<Advance>? stack}) {
   var curricXP = 0;
   var rank = 1;
   // School of Waves bonus curriculum skills count in-curriculum at *all* ranks
@@ -399,9 +421,10 @@ RankResult recalcRank(Character c) {
   final bonusSkills = hasSchoolOfWaves(c)
       ? c.bonusCurriculumSkills.toSet()
       : const <String>{};
-  for (final advance in c.advanceStack) {
+  for (final advance in stack ?? c.advanceStack) {
     if (advance.onCurriculumTrack) {
-      if (isInCurriculum(advance.name, advance.type, c.school, rank) ||
+      // creditType: a lost technique still counts as the technique it was.
+      if (isInCurriculum(advance.name, advance.creditType, c.school, rank) ||
           (advance.type == advanceTypeSkill &&
               bonusSkills.contains(advance.name))) {
         curricXP += advance.cost;
@@ -422,7 +445,7 @@ RankResult recalcRank(Character c) {
 /// MainWindow::recalcTitle: titles complete strictly in the order taken;
 /// Title-track advances earn full cost when in the current title's track,
 /// else half.
-TitleResult recalcTitle(Character c) {
+TitleResult recalcTitle(Character c, {List<Advance>? stack}) {
   if (c.titles.isEmpty) return const TitleResult('', 0);
   final xpToComplete = [
     for (final title in c.titles)
@@ -431,9 +454,9 @@ TitleResult recalcTitle(Character c) {
   var titleXP = 0;
   var titleIndex = 0;
   var currentTitle = c.titles.first;
-  for (final advance in c.advanceStack) {
+  for (final advance in stack ?? c.advanceStack) {
     if (advance.onTitleTrack) {
-      if (isInTitle(advance.name, advance.type, currentTitle)) {
+      if (isInTitle(advance.name, advance.creditType, currentTitle)) {
         titleXP += advance.cost;
       } else {
         titleXP += halfCost(advance.cost);
@@ -450,8 +473,14 @@ TitleResult recalcTitle(Character c) {
   return TitleResult(currentTitle, titleXP);
 }
 
+/// School rank and title progress as they would stand with [stack] in place
+/// of the character's advances. Pure: the character is not touched.
+({RankResult rank, TitleResult title}) progressAfter(
+        Character c, List<Advance> stack) =>
+    (rank: recalcRank(c, stack: stack), title: recalcTitle(c, stack: stack));
+
 /// Ability names in effect: school ability, mastery ability above rank 5,
-/// abilities of completed titles, and bond abilities.
+/// abilities of completed titles, bond abilities, and the shadow brand.
 List<String> abilities(Character c, int rank, String currentTitle) {
   final school = gameData.schoolByName(c.school);
   return [
@@ -466,6 +495,7 @@ List<String> abilities(Character c, int rank, String currentTitle) {
     for (final bond in c.bonds)
       if ((gameData.bondByName(bond.name)?.ability ?? '').isNotEmpty)
         gameData.bondByName(bond.name)!.ability,
+    if (c.shadowBrand) abilityShadowBrand,
   ];
 }
 
@@ -512,9 +542,18 @@ bool alreadyLearned(Character c, String techniqueName) {
   return false;
 }
 
+/// Whether something other than the school opens a whole technique
+/// [category] to the character (still gated by school rank like any open
+/// category): the Astradhari title opens its techniques (PoW p. 187), a
+/// shadow brand opens Inversions (Hand of Secrets p. 108).
+bool grantsCategory(Character c, String category) =>
+    (category == categoryAstradhari && c.titles.contains(titleAstradhari)) ||
+    (category == categoryInversions && c.shadowBrand);
+
 /// Techniques legally purchasable right now. Port of
 /// AddAdvanceDialog::populateTechModel: rank-gated school categories,
-/// universally available categories, the Astradhari title gate, special-access
+/// universally available categories, categories opened by [grantsCategory]
+/// (the Astradhari title, a shadow brand), special-access
 /// curriculum rows of the current rank (name matches bypass the rank bounds),
 /// and special-access rows of the most recent title's track.
 List<Technique> legalTechniques(Character c, {bool removeRestrictions = false}) {
@@ -527,6 +566,9 @@ List<Technique> legalTechniques(Character c, {bool removeRestrictions = false}) 
       : gameData.titleByName(c.titles.last)?.advancements ??
           const <TitleAdvancement>[];
 
+  final inversionsOpen =
+      c.shadowBrand || schoolTech.contains(categoryInversions);
+
   final result = <Technique>[];
   for (final tech in gameData.techniques) {
     if (removeRestrictions) {
@@ -537,8 +579,7 @@ List<Technique> legalTechniques(Character c, {bool removeRestrictions = false}) 
       if (schoolTech.contains(tech.category) ||
           schoolTech.contains(tech.subcategory) ||
           universalTechniqueCategories.contains(tech.category) ||
-          (tech.category == categoryAstradhari &&
-              c.titles.contains(titleAstradhari))) {
+          grantsCategory(c, tech.category)) {
         result.add(tech);
         continue;
       }
@@ -568,9 +609,15 @@ List<Technique> legalTechniques(Character c, {bool removeRestrictions = false}) 
     for (final entry in titleTrack) {
       if (!entry.specialAccess) continue;
       if (entry.rank > 0 && tech.rank > entry.rank) continue;
-      if (entry.name == tech.category ||
-          entry.name == tech.subcategory ||
-          entry.name == tech.name) {
+      if (entry.name == tech.name) {
+        result.add(tech);
+        break;
+      }
+      if (entry.name == tech.category || entry.name == tech.subcategory) {
+        // A title's Inversions row (Shadow Branded) is worth nothing without
+        // the means to perform them: the brand, or a school that teaches
+        // inversions. Named rows above are unaffected.
+        if (tech.category == categoryInversions && !inversionsOpen) continue;
         result.add(tech);
         break;
       }

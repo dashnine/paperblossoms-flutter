@@ -21,9 +21,16 @@ class Advance {
   bool get isRing => type == advanceTypeRing;
   bool get isTechnique => type == advanceTypeTechnique;
   bool get isAdvantage => type == advanceTypeAdvantage;
+  bool get isLostTechnique => type == advanceTypeLostTechnique;
+
+  /// The type the rank and title math credits this row as: a lost technique
+  /// was paid for as a technique, so its XP keeps counting where it sat.
+  String get creditType => isLostTechnique ? advanceTypeTechnique : type;
   bool get onCurriculumTrack => track == trackCurriculum;
   bool get onTitleTrack => track == trackTitle;
   bool get isFree => !onCurriculumTrack && !onTitleTrack;
+
+  Advance copy() => Advance(type: type, name: name, track: track, cost: cost);
 
   Advance.fromJson(Map<String, dynamic> json)
       : type = json['type'] ?? advanceTypeSkill,

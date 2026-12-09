@@ -13,7 +13,8 @@ Validate a generated descriptions JSON file before importing it in the app:
     python3 .claude/skills/import-book-descriptions/check_descriptions.py my_book_descriptions.json
 
 Book codes are the `reference.book` values used in assets/data/*.json
-(Core, CR, PoW, EE, CoS, SL, Mantis, FoV, WotW, CotFW, GMK, DT, BotL, LoW).
+(Core, CR, PoW, EE, CoS, SL, Mantis, FoV, WotW, CotFW, GMK, DT, BotL, LoW,
+HoS).
 """
 
 import argparse
@@ -56,11 +57,16 @@ def describable_names(book=None):
     for flat in ("armor", "personal_effects", "qualities", "bonds"):
         for e in _load(flat):
             add(e["name"], e.get("reference"))
+    # Item patterns are merged into the technique list at load.
+    for p in _load("item_patterns"):
+        add(p["name"], p.get("reference"))
     for s in _load("schools"):
         add(s["school_ability"], s.get("reference"))
         add(s["mastery_ability"], s.get("reference"))
     for t in _load("titles"):
         add(t["title_ability"], t.get("reference"))
+    # The shadow brand shows among a character's abilities (HoS p. 107).
+    add("Shadow Brand", {"book": "HoS", "page": 107})
     return names
 
 

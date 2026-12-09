@@ -1234,6 +1234,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseStartingTechnique => 'Choose a starting technique';
 
   @override
+  String chooseTechniqueFrom(String group) {
+    return 'Choose a starting technique: $group';
+  }
+
+  @override
   String get startingOutfit => 'Starting outfit';
 
   @override
@@ -2171,7 +2176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get npcLibrarySubtitle =>
-      'Core Chapter 8 sample NPCs, quick building with templates, and your custom NPCs';
+      'Sample NPCs, quick building with templates, and your custom NPCs';
 
   @override
   String get encountersTitle => 'Encounters';
@@ -2321,7 +2326,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get npcChooseBase => 'Choose a base NPC…';
 
   @override
-  String get npcTemplatesLabel => 'Templates (Core p. 311)';
+  String get npcTemplatesLabel => 'Templates';
 
   @override
   String get npcSuggestedAdv => 'Suggested advantages (add 0–2)';
@@ -2585,4 +2590,405 @@ class AppLocalizationsEn extends AppLocalizations {
   String pricedTraitBody(int cost) {
     return 'Bought in play for $cost XP. It belongs to no curriculum, so it counts for half credit toward the track you choose.';
   }
+
+  @override
+  String get shadowBrandSection => 'Shadow brand';
+
+  @override
+  String get moreActions => 'More';
+
+  @override
+  String get shadowBrandGainTitle => 'Gain a shadow brand?';
+
+  @override
+  String shadowBrandGainBody(int xp) {
+    return 'You learn one rank 1 inversion for free and may buy more with XP ($xp XP each, up to your school rank). While branded, becoming Compromised sets off a random inversion you know. Losing the brand costs you every inversion and a critical strike.';
+  }
+
+  @override
+  String get shadowBrandGainNoFree =>
+      'You already know every rank 1 inversion, so there is no free one to learn.';
+
+  @override
+  String get shadowBrandPreviousHint =>
+      'This character has borne a brand before. Restore it with the inversions it lost, or start a new brand with a fresh free inversion (lost ones stay lost, and can still be restored one at a time).';
+
+  @override
+  String get chooseInversion => 'Choose inversion';
+
+  @override
+  String get newBrand => 'New brand';
+
+  @override
+  String get gainBrand => 'Gain brand';
+
+  @override
+  String get restorePreviousBrand => 'Restore previous brand';
+
+  @override
+  String get freeInversionTitle => 'Free rank 1 inversion';
+
+  @override
+  String shadowBrandGained(String name) {
+    return 'Shadow brand gained. Learned $name.';
+  }
+
+  @override
+  String get shadowBrandGainedNoInversion => 'Shadow brand gained.';
+
+  @override
+  String brandCardRank(int rank, int xp) {
+    return 'Inversions up to rank $rank can be bought ($xp XP each).';
+  }
+
+  @override
+  String get brandCardImprint =>
+      'If you become Compromised, a random inversion you know occurs at magnitude 3.';
+
+  @override
+  String inversionsKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inversions known',
+      one: '1 inversion known',
+      zero: 'No inversions known',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get buyInversion => 'Buy inversion';
+
+  @override
+  String get loseBrandMenu => 'Lose brand…';
+
+  @override
+  String get loseBrandTitle => 'Lose the shadow brand?';
+
+  @override
+  String get brandLostInPlay => 'Lost in play';
+
+  @override
+  String brandLostInPlayDetail(int count, int severity) {
+    return 'Lose every inversion you know ($count) and suffer a critical strike of severity $severity. XP spent is kept; each inversion can be restored later.';
+  }
+
+  @override
+  String get brandWaived => 'GM waives the penalty';
+
+  @override
+  String get brandWaivedDetail =>
+      'Remove the brand and keep your inversions. No critical strike.';
+
+  @override
+  String get brandMistake => 'Added by mistake';
+
+  @override
+  String get brandMistakeDetail =>
+      'Remove the brand and its free inversion. Inversions bought with XP stay on the advance list.';
+
+  @override
+  String get removeBrand => 'Remove brand';
+
+  @override
+  String get brandRemovedKept => 'Shadow brand removed. Inversions kept.';
+
+  @override
+  String get brandRemoved => 'Shadow brand removed.';
+
+  @override
+  String get brandLost => 'Shadow brand lost.';
+
+  @override
+  String brandLostCritSkipped(int severity) {
+    return 'Shadow brand lost. Critical strike (severity $severity) not applied.';
+  }
+
+  @override
+  String get restoreLost => 'Restore';
+
+  @override
+  String lostRestored(Object name) {
+    return '$name restored.';
+  }
+
+  @override
+  String brandRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Shadow brand restored with $count inversions.',
+      one: 'Shadow brand restored with 1 inversion.',
+      zero: 'Shadow brand restored.',
+    );
+    return '$_temp0 Conditions or scars from the critical strike are not removed.';
+  }
+
+  @override
+  String brandRestoredSkipped(String names) {
+    return 'Already known again, not restored: $names. Use Restore on the row to swap the later purchase for the original.';
+  }
+
+  @override
+  String restoreRebuyTitle(String name) {
+    return 'Restore $name?';
+  }
+
+  @override
+  String restoreRebuyBody(String name, int cost) {
+    return '$name was bought again for $cost XP. Restoring the original removes that later purchase and refunds its XP.';
+  }
+
+  @override
+  String get rebuyLostWarning =>
+      'You lost this technique earlier. Restore it from the advance list instead of paying again?';
+
+  @override
+  String get imprintTitle => 'Unstable Imprint';
+
+  @override
+  String get imprintBanner =>
+      'Unstable Imprint: a random inversion you know occurs at magnitude 3.';
+
+  @override
+  String get imprintNone =>
+      'Unstable Imprint: you know no inversions, so nothing happens.';
+
+  @override
+  String imprintResult(String name) {
+    return 'Unstable Imprint: $name occurs at magnitude 3.';
+  }
+
+  @override
+  String imprintRolled(int roll, int count) {
+    return 'rolled $roll of $count';
+  }
+
+  @override
+  String get imprintOwnDie => 'Rolling your own die? Tap the result.';
+
+  @override
+  String get roll => 'Roll';
+
+  @override
+  String get rollAgain => 'Roll again';
+
+  @override
+  String creditFull(int rank) {
+    return 'Counts in full toward school rank $rank.';
+  }
+
+  @override
+  String creditHalf(int xp, int rank) {
+    return 'Counts $xp XP toward school rank $rank (not in your curriculum).';
+  }
+
+  @override
+  String creditTitleFull(String title) {
+    return 'Counts in full toward $title.';
+  }
+
+  @override
+  String creditTitleHalf(int xp, String title) {
+    return 'Counts $xp XP toward $title (not on its list).';
+  }
+
+  @override
+  String get creditNoTitle =>
+      'No title in progress: this XP will count toward neither a title nor school rank.';
+
+  @override
+  String progressRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String progressRefund(int xp) {
+    return 'Refunds $xp XP.';
+  }
+
+  @override
+  String progressRankChange(int from, int to) {
+    return 'School rank $from → $to.';
+  }
+
+  @override
+  String progressTitleReopens(String title, int xp, int total) {
+    return '$title reopens ($xp of $total XP); its ability is suspended until completed.';
+  }
+
+  @override
+  String get shadowBrandSummary =>
+      'Inversions may be bought with XP. On becoming Compromised, a random known inversion occurs at magnitude 3. If the brand is lost, all inversions are lost and you suffer a critical strike of severity 10 + inversions lost.';
+
+  @override
+  String awardAmount(String attribute, String amount) {
+    return '$attribute $amount';
+  }
+
+  @override
+  String awardToMin(String award, int n) {
+    return '$award, to a minimum of $n';
+  }
+
+  @override
+  String awardToMax(String award, int n) {
+    return '$award, to a maximum of $n';
+  }
+
+  @override
+  String awardBetween(String award, int low, int high) {
+    return '$award, between $low and $high';
+  }
+
+  @override
+  String awardSetTo(String attribute, int n) {
+    return '$attribute set to $n';
+  }
+
+  @override
+  String titleAwardLabel(String awards) {
+    return 'Award: $awards';
+  }
+
+  @override
+  String titleAddedName(String title) {
+    return 'Added $title.';
+  }
+
+  @override
+  String titleGainedTrait(String name) {
+    return 'Gained $name.';
+  }
+
+  @override
+  String titleLearnedFree(String names) {
+    return 'Learned at no cost: $names.';
+  }
+
+  @override
+  String get titleAwardPrompt =>
+      'Apply the title\'s award now? If not, set the values by hand on the Character tab.';
+
+  @override
+  String awardChange(String attribute, int from, int to) {
+    return '$attribute $from → $to';
+  }
+
+  @override
+  String get applyAward => 'Apply award';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String awardApplied(String changes) {
+    return 'Award applied: $changes.';
+  }
+
+  @override
+  String get shadowBrandAlready =>
+      'Already shadow branded: no new free inversion.';
+
+  @override
+  String titleNotAdded(String title) {
+    return '$title not added: the shadow brand was not accepted.';
+  }
+
+  @override
+  String get wizBrandAccept => 'Accept the shadow brand (−3 honor, −3 glory)';
+
+  @override
+  String get freeInversionLabel => 'Free inversion';
+
+  @override
+  String get wizErrBrandInversion =>
+      'Choose the free inversion for your shadow brand (Question 18).';
+
+  @override
+  String get wizErrHeritageSkill =>
+      'Choose the skill your heritage grants (Question 18).';
+
+  @override
+  String get wizErrHeritageUnheldSkill =>
+      'Your heritage skill must be one in which you have no ranks (Question 18).';
+
+  @override
+  String get wizQ1Ningyo =>
+      '1. Which clan\'s lands did your character grow up in?';
+
+  @override
+  String ningyoClanLine(String ring, String skill) {
+    return '+1 $ring · +1 $skill · Status of your choice, 20 to 24 (Core p. 306)';
+  }
+
+  @override
+  String get wizQ2Ningyo => '2. Who is your family?';
+
+  @override
+  String get ningyoFamilyLine =>
+      'Peasant family: +1 to one ring, +1 to two Trade skills · Glory 25 · 10 zeni';
+
+  @override
+  String ningyoTradeSkillN(int n) {
+    return 'Trade skill $n';
+  }
+
+  @override
+  String get wizQ7Skipped => '7. Skipped for this character (Core p. 306).';
+
+  @override
+  String get wizQ18Ningyo =>
+      '18. Who was your character named after? (one inherited item of rarity 5 or lower)';
+
+  @override
+  String get inheritedItemLabel => 'Inherited item';
+
+  @override
+  String get wizErrNingyoRing =>
+      'Choose the ring your family raises (Question 2).';
+
+  @override
+  String get wizErrNingyoTradeSkills =>
+      'Choose two different Trade skills (Question 2).';
+
+  @override
+  String get wizErrNingyoHeirloom =>
+      'Choose the item you inherited (Question 18).';
+
+  @override
+  String get mistsongsSection => 'Mistsongs';
+
+  @override
+  String mistsongsChosen(int chosen, int allowed) {
+    return '$chosen of $allowed learned (one free Water invocation per school rank)';
+  }
+
+  @override
+  String get chooseMistsong => 'Choose mistsong';
+
+  @override
+  String get mistsongLimitReached =>
+      'All mistsongs for this school rank are chosen';
+
+  @override
+  String get noMistsongsYet => 'No mistsong chosen yet.';
+
+  @override
+  String get mistsongTag => 'Mistsong';
+
+  @override
+  String get mistsongUsesPerformance =>
+      'Once per scene, one mistsong may be activated with Performance (Water) instead of Theology.';
+
+  @override
+  String get shadowBrandAdd => 'Add…';
+
+  @override
+  String get shadowBrandNone =>
+      'No shadow brand. One is bestowed by a kagenari master or the Nothing (Hand of Secrets p. 107).';
+
+  @override
+  String get removeConfirmBody => 'You can undo this right afterwards.';
 }

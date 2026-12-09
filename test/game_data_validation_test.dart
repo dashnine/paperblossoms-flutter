@@ -1,16 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paperblossoms/advance.dart';
+import 'package:paperblossoms/character.dart';
+import 'package:paperblossoms/derived_stats.dart';
 import 'package:paperblossoms/game_data.dart';
 import 'package:paperblossoms/game_data_models.dart';
 import 'package:paperblossoms/item.dart';
 import 'package:paperblossoms/rules_constants.dart';
+import 'package:paperblossoms/wizard/school_builder/school_builder_state.dart';
 import 'package:paperblossoms/wizard/wizard_state.dart';
 
 // Starting-outfit entries that are wizard directives rather than item names;
 // page 7 of the wizard resolves these specially.
+// Multi-item bundles are named by [WizardState.outfitBundles].
 const specialOutfitEntries = {
   'Traveling Pack',
   'Kitsune Starting Outfit',
-  'Yumi and quiver of arrows with three special arrows',
 };
 
 bool isRarityDirective(String entry) =>
@@ -71,7 +75,7 @@ void main() {
   group('cross-references', () {
     test(
         'every school clan resolves to a clan, a gaijin region subtype, '
-        'Rōnin, or is empty', () {
+        'Rōnin, Ningyo, or is empty', () {
       final clanNames = {for (final c in gameData.clans) c.name};
       final regionSubtypes = {for (final r in gameData.regions) r.subtype};
       for (final school in gameData.schools) {
@@ -79,7 +83,8 @@ void main() {
             school.clan.isEmpty ||
                 clanNames.contains(school.clan) ||
                 regionSubtypes.contains(school.clan) ||
-                school.clan == 'Rōnin',
+                school.clan == 'Rōnin' ||
+                school.clan == 'Ningyo',
             isTrue,
             reason: 'school "${school.name}" references unknown clan '
                 '"${school.clan}" — neither the clan picker nor the gaijin '
@@ -875,6 +880,7 @@ void main() {
             expect(
                 items.contains(entry) ||
                     specialOutfitEntries.contains(entry) ||
+                    WizardState.outfitBundles.containsKey(entry) ||
                     isRarityDirective(entry),
                 isTrue,
                 reason: 'school "${school.name}" outfit entry "$entry" is '
@@ -1342,6 +1348,471 @@ void main() {
           gameData.advantagesDisadvantages
               .where((a) => a.name.startsWith('Legacy of ')),
           isEmpty);
+    });
+  });
+
+  group('Hand of Secrets (UPSTREAM_NOTES #84-#85)', () {
+    const hosSchools = {
+      'Asako Path of Man Adept Order': 'Phoenix',
+      'Bayushi Warden of the Grove School': 'Scorpion',
+      'Doji Arbiter School': 'Crane',
+      'Kitsuki Vigilant School': 'Dragon',
+      'Shosuro Actor Tradition': 'Scorpion',
+      'Soshi Thief-Catcher School': 'Scorpion',
+      'Storm Fleet "Opportunist" School': 'Mantis',
+      'Wasp Bounty Hunter School': 'Wasp',
+      'Wasp Woodgrove Bowyer Tradition': 'Wasp',
+      'White Shore Ningyo Mistsinger Order': 'Ningyo',
+    };
+
+    test('the book code is HoS on every kind of row it adds', () {
+      final books = {
+        for (final c in gameData.clans) c.reference.book,
+        for (final s in gameData.schools) s.reference.book,
+        for (final t in gameData.techniques) t.reference.book,
+        for (final a in gameData.advantagesDisadvantages) a.reference.book,
+        for (final t in gameData.titles) t.reference.book,
+        for (final w in gameData.weapons) w.reference.book,
+        for (final p in gameData.personalEffects) p.reference.book,
+        for (final p in gameData.itemPatterns) p.reference.book,
+      };
+      expect(books, containsAll(['HoS']));
+      expect(books.where((b) => b.contains(' ')), isEmpty);
+    });
+
+    test('the Wasp clan and its one family (p. 81)', () {
+      final wasp = gameData.clanByName('Wasp')!;
+      expect(wasp.type, 'Minor');
+      expect(wasp.ringIncrease, ringFire);
+      expect(wasp.skillIncrease, 'Martial Arts [Ranged]');
+      expect(wasp.status, 27);
+      expect(gameData.clans.last.name, 'Wasp', reason: 'appended, not sorted');
+      final family = wasp.families.single;
+      expect(family.name, 'The People of Wasp Castle');
+      expect(family.ringIncrease, [ringAir, ringFire]);
+      expect(family.skillIncrease, ['Government', 'Survival']);
+      expect(family.glory, 43);
+      expect(family.wealth, 4);
+      expect([for (final s in gameData.schoolsOf('Wasp')) s.name], [
+        'Wasp Bounty Hunter School',
+        'Wasp Woodgrove Bowyer Tradition',
+      ]);
+    });
+
+    test('the ten schools (pp. 82-91): clan, honor, rings, skill picks', () {
+      final hos = [
+        for (final s in gameData.schools)
+          if (s.reference.book == 'HoS') s
+      ];
+      expect({for (final s in hos) s.name: s.clan}, hosSchools);
+      expect({for (final s in hos) s.name: s.honor}, {
+        'Asako Path of Man Adept Order': 40,
+        'Bayushi Warden of the Grove School': 40,
+        'Doji Arbiter School': 55,
+        'Kitsuki Vigilant School': 40,
+        'Shosuro Actor Tradition': 30,
+        'Soshi Thief-Catcher School': 35,
+        'Storm Fleet "Opportunist" School': 30,
+        'Wasp Bounty Hunter School': 35,
+        'Wasp Woodgrove Bowyer Tradition': 40,
+        'White Shore Ningyo Mistsinger Order': 45,
+      });
+      expect({
+        for (final s in hos)
+          s.name: '${s.startingSkills.size}/${s.startingSkills.options.length}'
+      }, {
+        'Asako Path of Man Adept Order': '4/6',
+        'Bayushi Warden of the Grove School': '4/6',
+        'Doji Arbiter School': '5/7',
+        'Kitsuki Vigilant School': '5/7',
+        'Shosuro Actor Tradition': '5/7',
+        'Soshi Thief-Catcher School': '5/7',
+        'Storm Fleet "Opportunist" School': '5/7',
+        'Wasp Bounty Hunter School': '5/7',
+        'Wasp Woodgrove Bowyer Tradition': '5/7',
+        'White Shore Ningyo Mistsinger Order': '3/6',
+      });
+      for (final s in hos) {
+        expect(s.ringIncrease, hasLength(2), reason: s.name);
+        expect(s.ringIncrease.toSet(), hasLength(2), reason: s.name);
+        expect(s.role, isNotEmpty, reason: s.name);
+        expect(s.schoolAbility, isNotEmpty, reason: s.name);
+        expect(s.masteryAbility, isNotEmpty, reason: s.name);
+        expect(s.reference.page, isNotEmpty, reason: s.name);
+        // Five ranks, each with one skill group, three skills and at least
+        // three technique rows (the Wasp Bounty Hunter's combined "General
+        // Kata and Ranged Combat Kata" row is two rows in data).
+        for (var rank = 1; rank <= 5; rank++) {
+          final rows = [
+            for (final e in s.curriculum)
+              if (e.rank == rank) e
+          ];
+          expect(rows.where((e) => e.type == entryTypeSkillGroup),
+              hasLength(1), reason: '${s.name} rank $rank');
+          expect(rows.where((e) => e.type == entryTypeSkill), hasLength(3),
+              reason: '${s.name} rank $rank');
+          expect(
+              rows.where((e) =>
+                  e.type == entryTypeTechnique ||
+                  e.type == entryTypeTechniqueGroup),
+              hasLength(s.name == 'Wasp Bounty Hunter School' && rank != 3
+                  ? (rank == 4 ? 3 : 4)
+                  : 3),
+              reason: '${s.name} rank $rank');
+        }
+      }
+    });
+
+    test('special access is flagged wherever the engine needs it', () {
+      // A technique above the curriculum rank, or in a category the school
+      // has no access to, can only be bought through a flagged row. The one
+      // row the book marks without needing it is listed, so the flags stay
+      // pinned in both directions.
+      const printedButRedundant = {
+        'Doji Arbiter School/1/Truth Burns through Lies',
+      };
+      for (final name in hosSchools.keys) {
+        final school = gameData.schoolByName(name)!;
+        final builder = SchoolBuilderState()
+          ..techniquesAvailable = [...school.techniquesAvailable];
+        for (final e in school.curriculum) {
+          final needed = switch (e.type) {
+            entryTypeTechnique =>
+              builder.techniqueNeedsSpecialAccess(e.advance, e.rank),
+            entryTypeTechniqueGroup =>
+              builder.groupNeedsSpecialAccess(e.advance),
+            _ => false,
+          };
+          final key = '$name/${e.rank}/${e.advance}';
+          expect(e.specialAccess,
+              needed || printedButRedundant.contains(key),
+              reason: key);
+        }
+      }
+      // The Soshi Ninjutsu row prints no mark but needs one (cf. #26).
+      final soshi = gameData.schoolByName('Soshi Thief-Catcher School')!;
+      expect(
+          soshi.curriculum
+              .firstWhere((e) => e.advance == 'Ninjutsu')
+              .specialAccess,
+          isTrue);
+    });
+
+    test('every curriculum technique of a new school can be bought at its '
+        'rank', () {
+      for (final name in hosSchools.keys) {
+        final school = gameData.schoolByName(name)!;
+        for (var rank = 1; rank <= 5; rank++) {
+          character.clear();
+          character.school = name;
+          // Enough full-credit XP to stand at [rank].
+          character.advanceStack = [
+            for (final cost in rankXpThresholds.take(rank - 1))
+              Advance(
+                  type: advanceTypeSkill,
+                  name: school.curriculum
+                      .firstWhere((e) =>
+                          e.type == entryTypeSkill && e.rank == rank)
+                      .advance,
+                  track: trackCurriculum,
+                  cost: cost * 2),
+          ];
+          expect(recalcRank(character).rank, rank, reason: '$name rank $rank');
+          final legal = {for (final t in legalTechniques(character)) t.name};
+          for (final e in school.curriculum) {
+            if (e.rank != rank || e.type != entryTypeTechnique) continue;
+            expect(legal, contains(e.advance), reason: '$name rank $rank');
+          }
+        }
+      }
+      character.clear();
+    });
+
+    test('starting sets: mistsong slot, fixed pattern, one-option choice', () {
+      final wizard = WizardState();
+      final mistsinger =
+          gameData.schoolByName('White Shore Ningyo Mistsinger Order')!;
+      expect(mistsinger.techniquesAvailable,
+          ['Invocations', 'Rituals', 'Shūji']);
+      final mistsong = mistsinger.startingTechniques.last;
+      expect(mistsong.options, ['Water Invocations']);
+      expect(wizard.fixedTechniqueOf(mistsong), isNull);
+      final songs = wizard.expandTechniqueOptions(mistsong);
+      expect(songs, isNotEmpty);
+      expect(songs, isNot(contains('Ancestral Army'))); // Lion only
+      expect(songs, isNot(contains('Drinking Deep of Crystalline Waters')),
+          reason: 'rank 2: a starting technique, not a rank 1 pick');
+      expect(wizard.initialTechChoices(mistsinger), [
+        'Drinking Deep of Crystalline Waters',
+        'Commune with the Spirits',
+        'Deceptive Reflection',
+        '',
+        '',
+      ]);
+
+      final bowyer = gameData.schoolByName('Wasp Woodgrove Bowyer Tradition')!;
+      expect(wizard.initialTechChoices(bowyer), ['', '', 'Woodwasp Pattern']);
+      final soshi = gameData.schoolByName('Soshi Thief-Catcher School')!;
+      expect(wizard.initialTechChoices(soshi), ['', 'Truth Burns through Lies']);
+    });
+
+    test('outfits: bundles, repeated rows and the Storm Fleet free item', () {
+      final kitsuki = gameData.schoolByName('Kitsuki Vigilant School')!;
+      final choice =
+          kitsuki.startingOutfit.firstWhere((set) => set.options.length > 1);
+      expect(choice.options,
+          ['Bandolier of Five Shuriken', 'Yumi and Quiver of Arrows']);
+      expect(WizardState.outfitItemNames(choice.options.first),
+          List.filled(5, 'Shuriken'));
+
+      final hunter = gameData.schoolByName('Wasp Bounty Hunter School')!;
+      final fixed = [for (final set in hunter.startingOutfit) set.options.single];
+      expect(fixed.where((n) => n == 'Flesh-Cutter [Arrow]'), hasLength(3));
+      expect(fixed.where((n) => n == 'Armor-Piercing [Arrow]'), hasLength(3));
+
+      final storm =
+          gameData.schoolByName('Storm Fleet "Opportunist" School')!;
+      final options = [for (final set in storm.startingOutfit) set.options];
+      expect(options.where((o) => o.length == 1 && o.single == 'Kama'),
+          hasLength(2));
+      expect(options, contains(equals(['Katana', 'Cutlass'])));
+      expect(options.last, ['One Item of Rarity 5 or Lower']);
+      // Cutlass has no printed profile: an outfit-only row, not a weapon.
+      expect(gameData.weaponByName('Cutlass'), isNull);
+      expect(gameData.personalEffectByName('Cutlass'), isNotNull);
+    });
+
+    test('the 21 techniques (pp. 100-114)', () {
+      // Item patterns are merged into the technique list at load; the
+      // Woodwasp Pattern is checked with the gear below.
+      final hos = [
+        for (final t in gameData.techniques)
+          if (t.reference.book == 'HoS' && t.category != 'Item Patterns') t
+      ];
+      expect({for (final t in hos) t.name: '${t.subcategory} ${t.rank}'}, {
+        'Dawning of the Mind': 'General Kata 3',
+        'Racing the Crosswind': 'General Kata 2',
+        'Catch the Shadow': 'Close Combat Kata 3',
+        'Flight of the Clumsy Dragon': 'Close Combat Kata 2',
+        'Startling the Bushwarbler': 'Close Combat Kata 3',
+        'Tangled Thorns Style': 'Close Combat Kata 4',
+        'The Arrow Knows the Way': 'Ranged Combat Kata 2',
+        'Sleeve-Piercing Shot': 'Ranged Combat Kata 3',
+        'Volley of the Sunrise': 'Ranged Combat Kata 6',
+        "Artisan's Purification": 'Void 3',
+        'Deceptive Reflection': ' 1',
+        'Drinking Deep of Crystalline Waters': 'Water Invocations 2',
+        'Eyes of the Abyss': 'void Inversions 1',
+        'Meld into Shadow': 'void Inversions 1',
+        'Shadow Limbs': 'void Inversions 1',
+        'Shadow Separation': 'void Inversions 2',
+        'Touch the Emptiness': 'void Inversions 2',
+        'Veil of the Void': 'void Inversions 2',
+        "Distort the World's Reflection": 'void Inversions 3',
+        'Severed from the Stream': 'void Inversions 3',
+        'Umbral Step': 'void Inversions 3',
+      });
+      expect(gameData.techniqueByName('Deceptive Reflection')!.restriction,
+          'Yōkai');
+      expect(gameData.techniqueByName('Deceptive Reflection')!.category,
+          'Rituals');
+      for (final t in hos) {
+        expect(t.xp, t.category == 'Inversions' ? 6 : 3, reason: t.name);
+      }
+      final inversions = gameData.techniquesByGroup('Inversions');
+      expect(inversions, hasLength(25));
+      expect(inversions.every((t) => t.xp == 6), isTrue);
+    });
+
+    test('Volley of the Sunrise (rank 6) needs school rank 6 or its row', () {
+      character.clear();
+      character.school = 'Hida Defender School'; // Kata open, not in curriculum
+      Advance filler(int cost) => Advance(
+          type: advanceTypeSkill,
+          name: 'Courtesy',
+          track: trackCurriculum,
+          cost: cost * 2);
+      character.advanceStack = [
+        for (final cost in rankXpThresholds.take(4)) filler(cost)
+      ];
+      expect(recalcRank(character).rank, 5);
+      expect({for (final t in legalTechniques(character)) t.name},
+          isNot(contains('Volley of the Sunrise')));
+      character.advanceStack.add(filler(rankXpThresholds[4]));
+      expect(recalcRank(character).rank, 6);
+      expect({for (final t in legalTechniques(character)) t.name},
+          contains('Volley of the Sunrise'));
+
+      // The Wasp Bounty Hunter's rank 5 curriculum names it (special access).
+      character.school = 'Wasp Bounty Hunter School';
+      character.advanceStack.removeLast();
+      expect(recalcRank(character).rank, 5);
+      expect({for (final t in legalTechniques(character)) t.name},
+          contains('Volley of the Sunrise'));
+      character.clear();
+    });
+
+    test('the seven traits (pp. 92-95)', () {
+      final hos = [
+        for (final a in gameData.advantagesDisadvantages)
+          if (a.reference.book == 'HoS') a
+      ];
+      expect({
+        for (final a in hos) a.name: '${a.category}/${a.ring}/${a.types.join('+')}'
+      }, {
+        'Object Reading': 'Distinctions/Air/Interpersonal+Mental',
+        'Spy Network': 'Distinctions/Water/Interpersonal',
+        'Blending In': 'Passions/Water/Mental+Physical',
+        'Freerunning': 'Passions/Air/Physical',
+        'Switched at Birth': 'Adversities/Void/Fame+Interpersonal',
+        'Fear of Love': 'Anxieties/Water/Interpersonal+Mental',
+        'Chip on Their Shoulder': 'Anxieties/Fire/Interpersonal+Social',
+      });
+      expect(hos.every((a) => a.xp == 0), isTrue);
+    });
+
+    test('weapons, magistrate tools and the Woodwasp pattern (pp. 97-99)',
+        () {
+      final yawara = gameData.weaponByName('Yawara')!;
+      expect(yawara.category, 'Hand Weapons');
+      expect(yawara.skill, 'Unarmed');
+      expect([yawara.rangeMin, yawara.rangeMax], [0, 0]);
+      expect([yawara.damage, yawara.deadliness], [2, 2]);
+      expect(yawara.qualities, ['Concealable', 'Durable']);
+      expect(yawara.rarity, 2);
+      expect('${yawara.price}', '1 bu');
+      expect(yawara.grips.single.name, '1-hand');
+
+      final sasumata = gameData.weaponByName('Sasumata')!;
+      expect(sasumata.category, 'Polearms');
+      expect([sasumata.rangeMin, sasumata.rangeMax], [2, 2]);
+      expect([sasumata.damage, sasumata.deadliness], [3, 2]);
+      final tsukubo = gameData.weaponByName('Tsukubō')!;
+      expect([tsukubo.rangeMin, tsukubo.rangeMax], [1, 2]);
+      expect([tsukubo.damage, tsukubo.deadliness], [2, 3]);
+      for (final pole in [sasumata, tsukubo]) {
+        expect(pole.skill, 'Melee', reason: pole.name);
+        expect(pole.qualities, ['Snaring'], reason: pole.name);
+        expect(pole.rarity, 4, reason: pole.name);
+        expect('${pole.price}', '5 koku', reason: pole.name);
+        expect(pole.grips.single.name, '2-hand', reason: pole.name);
+      }
+
+      expect({
+        for (final p in gameData.personalEffects)
+          if (p.reference.book == 'HoS' && p.rarity > 0)
+            p.name: '${p.price} r${p.rarity}'
+      }, {
+        "Detective's Kit": '12 koku r6',
+        'Kitsuki Seeing Glass': '7 koku r5',
+        'Laughing Fortunes Incense': '15 koku r8',
+        'Poison Detection Kit': '10 koku r8',
+        'Revelation Powder': '12 koku r6',
+      });
+
+      final pattern = gameData.techniqueByName('Woodwasp Pattern')!;
+      expect(pattern.category, 'Item Patterns');
+      expect(pattern.xp, 5);
+      expect(
+          gameData.itemPatterns
+              .firstWhere((p) => p.name == 'Woodwasp Pattern')
+              .rarityModifier,
+          2);
+    });
+
+    test('the nine titles (pp. 140-143): XP, ability and awards', () {
+      String awards(Title t) => [
+            for (final a in t.socialAwards)
+              '${a.awardAttribute} ${a.baseAward}'
+                  '${a.constraint == null ? '' : ' ${a.constraint!.type} ${a.constraint!.value}'}'
+          ].join('; ');
+      final hos = [
+        for (final t in gameData.titles)
+          if (t.reference.book == 'HoS') t
+      ];
+      expect({
+        for (final t in hos)
+          t.name: '${t.xpToCompletion}|${t.titleAbility}|${awards(t)}'
+      }, {
+        'Firebreaker': '24|Reckless Bravery|glory 5 max 40',
+        'High Singer': '24|Keener of the Moonsong|status 10 min 40',
+        'Iron Fan Enforcer': '20|Tapping the Fan|glory 5 max 50',
+        'Jade Magistrate (HoS)': '12|Gentle Guidance|glory -10 min 20',
+        'Justicar': '20|Justice Is My Blade|glory 5; status 10 min 45',
+        'Kagenari Master': "30|The Art of the Shadow's Form|",
+        'Ruby Magistrate': '24|Guided by Experience|glory 5; status 10 min 40',
+        'Shadow Branded': '24|The Shadow Cast by the Soul|',
+        'Shadow Watch': "24|See into the Mask's Eyes|glory -5 min 40",
+      });
+      for (final t in hos) {
+        for (final row in t.advancements) {
+          final isTechnique = row.type == entryTypeTechnique ||
+              row.type == entryTypeTechniqueGroup;
+          expect(row.specialAccess, isTechnique,
+              reason: '${t.name}: ${row.name}');
+        }
+      }
+      final branded = gameData.titleByName('Shadow Branded')!;
+      final inversions =
+          branded.advancements.firstWhere((a) => a.name == 'Inversions');
+      expect(inversions.type, entryTypeTechniqueGroup);
+      expect(inversions.rank, 3);
+    });
+
+    test('the campaign Jade Magistrate keeps its name; the book\'s is suffixed',
+        () {
+      // Saved Heroes of Rokugan characters hold the bare name, so the stock
+      // list must never claim it.
+      expect(gameData.titles.where((t) => t.name == 'Jade Magistrate'),
+          isEmpty);
+      expect(gameData.hor.titles.where((t) => t.name == 'Jade Magistrate'),
+          hasLength(1));
+      expect(gameData.titleByName('Jade Magistrate')!.reference.book,
+          isNot('HoS'));
+      expect(horServiceTitles['Jade Magistrates'], 'Jade Magistrate');
+      final book = gameData.titleByName('Jade Magistrate (HoS)')!;
+      expect(book.xpToCompletion, 12);
+      expect('${book.reference}', 'HoS p.141');
+    });
+
+    test('Heroes of Rokugan bans the book\'s schools and nothing else of it',
+        () {
+      expect(gameData.hor.bans.schoolBooks, contains('HoS'));
+      final wizard = WizardState()..horMode = true;
+      for (final entry in hosSchools.entries) {
+        wizard.clan = entry.value;
+        expect(wizard.schoolOptions(), isNot(contains(entry.key)),
+            reason: entry.key);
+      }
+      expect(gameData.hor.bans.advantages, isNot(contains('Spy Network')));
+    });
+
+    test('names shared between kinds of describable entries are known', () {
+      // Descriptions and translations key on the bare name, so two entries
+      // of different kinds sharing one share a single text.
+      final kinds = <String, Set<String>>{};
+      void note(String kind, Iterable<String> names) {
+        for (final name in names) {
+          if (name.isEmpty) continue;
+          kinds.putIfAbsent(name, () => {}).add(kind);
+        }
+      }
+
+      note('technique', gameData.techniques.map((t) => t.name));
+      note('trait', gameData.advantagesDisadvantages.map((a) => a.name));
+      note('bond', gameData.bonds.map((b) => b.name));
+      note('weapon', gameData.weapons.map((w) => w.name));
+      note('armor', gameData.armor.map((a) => a.name));
+      note('effect', gameData.personalEffects.map((p) => p.name));
+      note('quality', gameData.qualities.map((q) => q.name));
+      note('ability', [
+        for (final t in gameData.titles) t.titleAbility,
+        for (final s in gameData.schools) ...[s.schoolAbility, s.masteryAbility],
+      ]);
+      expect({
+        for (final e in kinds.entries)
+          if (e.value.length > 1) e.key
+      }, {'Spiritual Protector', 'Umbrella', 'Spy Network'});
     });
   });
 }

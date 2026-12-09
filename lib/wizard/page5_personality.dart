@@ -49,7 +49,8 @@ class _Page5PersonalityState extends State<Page5Personality> {
 
   @override
   Widget build(BuildContext context) {
-    final samurai = wizard.isSamurai;
+    // Questions 14-16 are unaltered for a ningyo: the samurai rule.
+    final samurai = wizard.samuraiRules;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [

@@ -32,11 +32,7 @@ class Page2School extends StatelessWidget {
         ring == 'any' ? '' : ring
     ];
     // One slot per starting technique pick.
-    wizard.techChoices = [
-      for (final set in school?.startingTechniques ?? <ChoiceSet>[])
-        for (var i = 0; i < set.size; i++)
-          set.options.length == 1 ? set.options.single : ''
-    ];
+    wizard.techChoices = wizard.initialTechChoices(school);
     _resizeOutfitSlots(school);
     onChanged();
   }
@@ -68,7 +64,7 @@ class Page2School extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        QuestionHeader(wizard.isSamurai
+        QuestionHeader(wizard.samuraiRules
             ? context.l10n.wizQ3Samurai
             : context.l10n.wizQ3Ronin),
         // HoR bans cross-clan schools outright.
@@ -196,7 +192,7 @@ class Page2School extends StatelessWidget {
 
     // Q4 standout ring (samurai only in the original's phrasing, but the
     // control applies to all types).
-    widgets.add(QuestionHeader(wizard.isSamurai
+    widgets.add(QuestionHeader(wizard.samuraiRules
         ? context.l10n.wizQ4Samurai
         : context.l10n.wizQ4Ronin));
     widgets.add(WizDropdown(
@@ -217,20 +213,26 @@ class Page2School extends StatelessWidget {
     // Techniques.
     var techSlot = 0;
     for (final set in school.startingTechniques) {
-      for (var i = 0; i < set.size; i++) {
+      final fixed = wizard.fixedTechniqueOf(set);
+      final options = wizard.expandTechniqueOptions(set);
+      for (var i = 0; i < wizard.techniqueSlotsOf(set); i++) {
         final slot = techSlot++;
-        if (set.options.length == 1) {
+        if (slot >= wizard.techChoices.length) continue;
+        if (fixed != null) {
           widgets.add(Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(context.l10n
-                .startingTechniqueFixed(trData(set.options.single))),
+            child: Text(context.l10n.startingTechniqueFixed(trData(fixed))),
           ));
           continue;
         }
         widgets.add(WizDropdown(
-          label: context.l10n.chooseStartingTechnique,
+          // A lone group name ("Fire Invocations") is worth showing: it says
+          // what the pick is drawn from.
+          label: set.options.length == 1
+              ? context.l10n.chooseTechniqueFrom(trData(set.options.single))
+              : context.l10n.chooseStartingTechnique,
           value: wizard.techChoices[slot],
-          options: wizard.expandTechniqueOptions(set),
+          options: options,
           onChanged: (value) {
             wizard.techChoices[slot] = value;
             onChanged();

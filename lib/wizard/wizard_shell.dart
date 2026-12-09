@@ -63,6 +63,13 @@ class _NewCharacterWizardState extends State<NewCharacterWizard> {
           if (wizard.familyRing.isEmpty) {
             return l10n.wizErrChooseFamilyRing;
           }
+        } else if (wizard.isNingyo) {
+          if (wizard.ningyoClan.isEmpty) return l10n.wizErrChooseClan;
+          if (wizard.ningyoRing.isEmpty) return l10n.wizErrNingyoRing;
+          final trade = wizard.ningyoTradeSkills;
+          if (trade.any((s) => s.isEmpty) || trade[0] == trade[1]) {
+            return l10n.wizErrNingyoTradeSkills;
+          }
         } else if (wizard.horMode) {
           if (wizard.horRoninRing.isEmpty) return l10n.wizErrHorRoninRing;
           if (wizard.horBackground.isEmpty) return l10n.wizErrHorBackground;
@@ -123,16 +130,24 @@ class _NewCharacterWizardState extends State<NewCharacterWizard> {
             return l10n.wizErrHorQ6Skill;
           }
         }
-        if (wizard.q7Positive == null) {
-          return l10n.wizErrQ7Option;
+        // Question 7 is skipped for a ningyo (Core p. 306).
+        if (!wizard.isNingyo) {
+          if (wizard.q7Positive == null) {
+            return l10n.wizErrQ7Option;
+          }
+          // HoR: both Q7 branches carry a skill; stock only the negative
+          // one.
+          if ((wizard.q7Positive == false || wizard.horMode) &&
+              wizard.q7Positive != null &&
+              wizard.q7Skill.isEmpty) {
+            return l10n.wizErrQ7Skill;
+          }
         }
-        // HoR: both Q7 branches carry a skill; stock only the negative one.
-        if ((wizard.q7Positive == false || wizard.horMode) &&
-            wizard.q7Positive != null &&
-            wizard.q7Skill.isEmpty) {
-          return l10n.wizErrQ7Skill;
-        }
-        if (wizard.q8Choice.isEmpty) {
+        // The item answer exists only on the rōnin path; left over from
+        // before a type switch it is no answer at all.
+        if (wizard.q8Choice.isEmpty ||
+            (wizard.q8Choice == 'mid' &&
+                (wizard.samuraiRules || wizard.horMode))) {
           return l10n.wizErrQ8Option;
         }
         if ((wizard.q8Choice == 'neg' ||
@@ -192,6 +207,18 @@ class _NewCharacterWizardState extends State<NewCharacterWizard> {
               trData('Support of [One Group]'),
             );
           }
+        }
+        if (wizard.isNingyo && wizard.ningyoHeirloom.isEmpty) {
+          return l10n.wizErrNingyoHeirloom;
+        }
+        // Hand of Secrets heritages whose pick cannot be left open.
+        switch (wizard.heritageProblem) {
+          case 'inversion':
+            return l10n.wizErrBrandInversion;
+          case 'skill':
+            return l10n.wizErrHeritageSkill;
+          case 'unheld':
+            return l10n.wizErrHeritageUnheldSkill;
         }
         // Battle of One Thousand Years pairs an adversity with a marked
         // outfit item; the item pick cannot be skipped.

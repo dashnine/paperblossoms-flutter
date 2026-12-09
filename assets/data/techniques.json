@@ -316,6 +316,24 @@
                             "page": 108
                         },
                         "xp": 3
+                    },
+                    {
+                        "name": "Dawning of the Mind",
+                        "rank": 3,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 100
+                        },
+                        "xp": 3
+                    },
+                    {
+                        "name": "Racing the Crosswind",
+                        "rank": 2,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 100
+                        },
+                        "xp": 3
                     }
                 ]
             },
@@ -681,6 +699,42 @@
                             "page": 109
                         },
                         "xp": 3
+                    },
+                    {
+                        "name": "Catch the Shadow",
+                        "rank": 3,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 101
+                        },
+                        "xp": 3
+                    },
+                    {
+                        "name": "Flight of the Clumsy Dragon",
+                        "rank": 2,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 102
+                        },
+                        "xp": 3
+                    },
+                    {
+                        "name": "Startling the Bushwarbler",
+                        "rank": 3,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 102
+                        },
+                        "xp": 3
+                    },
+                    {
+                        "name": "Tangled Thorns Style",
+                        "rank": 4,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 102
+                        },
+                        "xp": 3
                     }
                 ]
             },
@@ -774,6 +828,33 @@
                         "reference": {
                             "book": "CotFW",
                             "page": 110
+                        },
+                        "xp": 3
+                    },
+                    {
+                        "name": "The Arrow Knows the Way",
+                        "rank": 2,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 102
+                        },
+                        "xp": 3
+                    },
+                    {
+                        "name": "Sleeve-Piercing Shot",
+                        "rank": 3,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 103
+                        },
+                        "xp": 3
+                    },
+                    {
+                        "name": "Volley of the Sunrise",
+                        "rank": 6,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 103
                         },
                         "xp": 3
                     }
@@ -1922,6 +2003,15 @@
                             "page": 9
                         },
                         "xp": 3
+                    },
+                    {
+                        "name": "Drinking Deep of Crystalline Waters",
+                        "rank": 2,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 104
+                        },
+                        "xp": 3
                     }
                 ]
             }
@@ -2119,6 +2209,15 @@
                             "page": 111
                         },
                         "xp": 3
+                    },
+                    {
+                        "name": "Artisan's Purification",
+                        "rank": 3,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 104
+                        },
+                        "xp": 3
                     }
                 ]
             },
@@ -2179,6 +2278,16 @@
                         "reference": {
                             "book": "WotW",
                             "page": 120
+                        },
+                        "xp": 3
+                    },
+                    {
+                        "name": "Deceptive Reflection",
+                        "restriction": "Yōkai",
+                        "rank": 1,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 104
                         },
                         "xp": 3
                     }
@@ -3829,6 +3938,87 @@
                         "reference": {
                             "book": "CR",
                             "page": 120
+                        },
+                        "xp": 6
+                    },
+                    {
+                        "name": "Eyes of the Abyss",
+                        "rank": 1,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 110
+                        },
+                        "xp": 6
+                    },
+                    {
+                        "name": "Meld into Shadow",
+                        "rank": 1,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 111
+                        },
+                        "xp": 6
+                    },
+                    {
+                        "name": "Shadow Limbs",
+                        "rank": 1,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 111
+                        },
+                        "xp": 6
+                    },
+                    {
+                        "name": "Shadow Separation",
+                        "rank": 2,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 112
+                        },
+                        "xp": 6
+                    },
+                    {
+                        "name": "Touch the Emptiness",
+                        "rank": 2,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 112
+                        },
+                        "xp": 6
+                    },
+                    {
+                        "name": "Veil of the Void",
+                        "rank": 2,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 113
+                        },
+                        "xp": 6
+                    },
+                    {
+                        "name": "Distort the World's Reflection",
+                        "rank": 3,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 113
+                        },
+                        "xp": 6
+                    },
+                    {
+                        "name": "Severed from the Stream",
+                        "rank": 3,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 114
+                        },
+                        "xp": 6
+                    },
+                    {
+                        "name": "Umbral Step",
+                        "rank": 3,
+                        "reference": {
+                            "book": "HoS",
+                            "page": 114
                         },
                         "xp": 6
                     }

@@ -59,12 +59,16 @@ class _Page3HonorGloryState extends State<Page3HonorGlory> {
 
   @override
   Widget build(BuildContext context) {
-    final samurai = wizard.isSamurai;
+    // A ningyo answers as a samurai except where Core p. 306 says
+    // otherwise: Question 5 is a past, Question 7 is skipped.
+    final samurai = wizard.samuraiRules;
+    final ningyo = wizard.isNingyo;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        QuestionHeader(
-            samurai ? context.l10n.wizQ5Samurai : context.l10n.wizQ5Ronin),
+        QuestionHeader(samurai && !ningyo
+            ? context.l10n.wizQ5Samurai
+            : context.l10n.wizQ5Ronin),
         if (wizard.horMode) ...[
           // All PCs serve their clan champion or one of the five Regent
           // services; rōnin must serve a Regent.
@@ -73,7 +77,7 @@ class _Page3HonorGloryState extends State<Page3HonorGlory> {
             value: wizard.horService,
             options: [
               for (final service in horServiceTitles.keys)
-                if (samurai || service != 'Clan Champion') service
+                if (wizard.isSamurai || service != 'Clan Champion') service
             ],
             onChanged: (value) {
               wizard.horService = value;
@@ -116,6 +120,9 @@ class _Page3HonorGloryState extends State<Page3HonorGlory> {
             label: context.l10n.answerLabel,
             controller: _q6,
             onChanged: (value) => wizard.q6Text = value),
+        if (ningyo)
+          QuestionHeader(context.l10n.wizQ7Skipped)
+        else ...[
         QuestionHeader(
             samurai ? context.l10n.wizQ7Samurai : context.l10n.wizQ7Ronin),
         RadioListTile<bool>(
@@ -163,6 +170,7 @@ class _Page3HonorGloryState extends State<Page3HonorGlory> {
             label: context.l10n.describeIt,
             controller: _q7,
             onChanged: (value) => wizard.q7Text = value),
+        ],
         QuestionHeader(context.l10n.wizQ8),
         RadioListTile<String>(
           dense: true,

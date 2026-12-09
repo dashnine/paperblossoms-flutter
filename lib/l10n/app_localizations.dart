@@ -2201,6 +2201,12 @@ abstract class AppLocalizations {
   /// **'Choose a starting technique'**
   String get chooseStartingTechnique;
 
+  /// No description provided for @chooseTechniqueFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a starting technique: {group}'**
+  String chooseTechniqueFrom(String group);
+
   /// No description provided for @startingOutfit.
   ///
   /// In en, this message translates to:
@@ -3837,7 +3843,7 @@ abstract class AppLocalizations {
   /// No description provided for @npcLibrarySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Core Chapter 8 sample NPCs, quick building with templates, and your custom NPCs'**
+  /// **'Sample NPCs, quick building with templates, and your custom NPCs'**
   String get npcLibrarySubtitle;
 
   /// No description provided for @encountersTitle.
@@ -4101,7 +4107,7 @@ abstract class AppLocalizations {
   /// No description provided for @npcTemplatesLabel.
   ///
   /// In en, this message translates to:
-  /// **'Templates (Core p. 311)'**
+  /// **'Templates'**
   String get npcTemplatesLabel;
 
   /// No description provided for @npcSuggestedAdv.
@@ -4547,6 +4553,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bought in play for {cost} XP. It belongs to no curriculum, so it counts for half credit toward the track you choose.'**
   String pricedTraitBody(int cost);
+
+  /// No description provided for @shadowBrandSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow brand'**
+  String get shadowBrandSection;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreActions;
+
+  /// No description provided for @shadowBrandGainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain a shadow brand?'**
+  String get shadowBrandGainTitle;
+
+  /// No description provided for @shadowBrandGainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You learn one rank 1 inversion for free and may buy more with XP ({xp} XP each, up to your school rank). While branded, becoming Compromised sets off a random inversion you know. Losing the brand costs you every inversion and a critical strike.'**
+  String shadowBrandGainBody(int xp);
+
+  /// No description provided for @shadowBrandGainNoFree.
+  ///
+  /// In en, this message translates to:
+  /// **'You already know every rank 1 inversion, so there is no free one to learn.'**
+  String get shadowBrandGainNoFree;
+
+  /// No description provided for @shadowBrandPreviousHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This character has borne a brand before. Restore it with the inversions it lost, or start a new brand with a fresh free inversion (lost ones stay lost, and can still be restored one at a time).'**
+  String get shadowBrandPreviousHint;
+
+  /// No description provided for @chooseInversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose inversion'**
+  String get chooseInversion;
+
+  /// No description provided for @newBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'New brand'**
+  String get newBrand;
+
+  /// No description provided for @gainBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain brand'**
+  String get gainBrand;
+
+  /// No description provided for @restorePreviousBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore previous brand'**
+  String get restorePreviousBrand;
+
+  /// No description provided for @freeInversionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free rank 1 inversion'**
+  String get freeInversionTitle;
+
+  /// No description provided for @shadowBrandGained.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow brand gained. Learned {name}.'**
+  String shadowBrandGained(String name);
+
+  /// No description provided for @shadowBrandGainedNoInversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow brand gained.'**
+  String get shadowBrandGainedNoInversion;
+
+  /// No description provided for @brandCardRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Inversions up to rank {rank} can be bought ({xp} XP each).'**
+  String brandCardRank(int rank, int xp);
+
+  /// No description provided for @brandCardImprint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you become Compromised, a random inversion you know occurs at magnitude 3.'**
+  String get brandCardImprint;
+
+  /// No description provided for @inversionsKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No inversions known} =1{1 inversion known} other{{count} inversions known}}'**
+  String inversionsKnown(int count);
+
+  /// No description provided for @buyInversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy inversion'**
+  String get buyInversion;
+
+  /// No description provided for @loseBrandMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Lose brand…'**
+  String get loseBrandMenu;
+
+  /// No description provided for @loseBrandTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lose the shadow brand?'**
+  String get loseBrandTitle;
+
+  /// No description provided for @brandLostInPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost in play'**
+  String get brandLostInPlay;
+
+  /// No description provided for @brandLostInPlayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Lose every inversion you know ({count}) and suffer a critical strike of severity {severity}. XP spent is kept; each inversion can be restored later.'**
+  String brandLostInPlayDetail(int count, int severity);
+
+  /// No description provided for @brandWaived.
+  ///
+  /// In en, this message translates to:
+  /// **'GM waives the penalty'**
+  String get brandWaived;
+
+  /// No description provided for @brandWaivedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the brand and keep your inversions. No critical strike.'**
+  String get brandWaivedDetail;
+
+  /// No description provided for @brandMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by mistake'**
+  String get brandMistake;
+
+  /// No description provided for @brandMistakeDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the brand and its free inversion. Inversions bought with XP stay on the advance list.'**
+  String get brandMistakeDetail;
+
+  /// No description provided for @removeBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove brand'**
+  String get removeBrand;
+
+  /// No description provided for @brandRemovedKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow brand removed. Inversions kept.'**
+  String get brandRemovedKept;
+
+  /// No description provided for @brandRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow brand removed.'**
+  String get brandRemoved;
+
+  /// No description provided for @brandLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow brand lost.'**
+  String get brandLost;
+
+  /// No description provided for @brandLostCritSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow brand lost. Critical strike (severity {severity}) not applied.'**
+  String brandLostCritSkipped(int severity);
+
+  /// No description provided for @restoreLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreLost;
+
+  /// No description provided for @lostRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} restored.'**
+  String lostRestored(Object name);
+
+  /// No description provided for @brandRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Shadow brand restored.} =1{Shadow brand restored with 1 inversion.} other{Shadow brand restored with {count} inversions.}} Conditions or scars from the critical strike are not removed.'**
+  String brandRestored(int count);
+
+  /// No description provided for @brandRestoredSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Already known again, not restored: {names}. Use Restore on the row to swap the later purchase for the original.'**
+  String brandRestoredSkipped(String names);
+
+  /// No description provided for @restoreRebuyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore {name}?'**
+  String restoreRebuyTitle(String name);
+
+  /// No description provided for @restoreRebuyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was bought again for {cost} XP. Restoring the original removes that later purchase and refunds its XP.'**
+  String restoreRebuyBody(String name, int cost);
+
+  /// No description provided for @rebuyLostWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'You lost this technique earlier. Restore it from the advance list instead of paying again?'**
+  String get rebuyLostWarning;
+
+  /// No description provided for @imprintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstable Imprint'**
+  String get imprintTitle;
+
+  /// No description provided for @imprintBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstable Imprint: a random inversion you know occurs at magnitude 3.'**
+  String get imprintBanner;
+
+  /// No description provided for @imprintNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstable Imprint: you know no inversions, so nothing happens.'**
+  String get imprintNone;
+
+  /// No description provided for @imprintResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstable Imprint: {name} occurs at magnitude 3.'**
+  String imprintResult(String name);
+
+  /// No description provided for @imprintRolled.
+  ///
+  /// In en, this message translates to:
+  /// **'rolled {roll} of {count}'**
+  String imprintRolled(int roll, int count);
+
+  /// No description provided for @imprintOwnDie.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolling your own die? Tap the result.'**
+  String get imprintOwnDie;
+
+  /// No description provided for @roll.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll'**
+  String get roll;
+
+  /// No description provided for @rollAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll again'**
+  String get rollAgain;
+
+  /// No description provided for @creditFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts in full toward school rank {rank}.'**
+  String creditFull(int rank);
+
+  /// No description provided for @creditHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts {xp} XP toward school rank {rank} (not in your curriculum).'**
+  String creditHalf(int xp, int rank);
+
+  /// No description provided for @creditTitleFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts in full toward {title}.'**
+  String creditTitleFull(String title);
+
+  /// No description provided for @creditTitleHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts {xp} XP toward {title} (not on its list).'**
+  String creditTitleHalf(int xp, String title);
+
+  /// No description provided for @creditNoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No title in progress: this XP will count toward neither a title nor school rank.'**
+  String get creditNoTitle;
+
+  /// No description provided for @progressRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String progressRemoveTitle(String name);
+
+  /// No description provided for @progressRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds {xp} XP.'**
+  String progressRefund(int xp);
+
+  /// No description provided for @progressRankChange.
+  ///
+  /// In en, this message translates to:
+  /// **'School rank {from} → {to}.'**
+  String progressRankChange(int from, int to);
+
+  /// No description provided for @progressTitleReopens.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} reopens ({xp} of {total} XP); its ability is suspended until completed.'**
+  String progressTitleReopens(String title, int xp, int total);
+
+  /// No description provided for @shadowBrandSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Inversions may be bought with XP. On becoming Compromised, a random known inversion occurs at magnitude 3. If the brand is lost, all inversions are lost and you suffer a critical strike of severity 10 + inversions lost.'**
+  String get shadowBrandSummary;
+
+  /// No description provided for @awardAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{attribute} {amount}'**
+  String awardAmount(String attribute, String amount);
+
+  /// No description provided for @awardToMin.
+  ///
+  /// In en, this message translates to:
+  /// **'{award}, to a minimum of {n}'**
+  String awardToMin(String award, int n);
+
+  /// No description provided for @awardToMax.
+  ///
+  /// In en, this message translates to:
+  /// **'{award}, to a maximum of {n}'**
+  String awardToMax(String award, int n);
+
+  /// No description provided for @awardBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'{award}, between {low} and {high}'**
+  String awardBetween(String award, int low, int high);
+
+  /// No description provided for @awardSetTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{attribute} set to {n}'**
+  String awardSetTo(String attribute, int n);
+
+  /// No description provided for @titleAwardLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Award: {awards}'**
+  String titleAwardLabel(String awards);
+
+  /// No description provided for @titleAddedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {title}.'**
+  String titleAddedName(String title);
+
+  /// No description provided for @titleGainedTrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Gained {name}.'**
+  String titleGainedTrait(String name);
+
+  /// No description provided for @titleLearnedFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned at no cost: {names}.'**
+  String titleLearnedFree(String names);
+
+  /// No description provided for @titleAwardPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply the title\'s award now? If not, set the values by hand on the Character tab.'**
+  String get titleAwardPrompt;
+
+  /// No description provided for @awardChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{attribute} {from} → {to}'**
+  String awardChange(String attribute, int from, int to);
+
+  /// No description provided for @applyAward.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply award'**
+  String get applyAward;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @awardApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Award applied: {changes}.'**
+  String awardApplied(String changes);
+
+  /// No description provided for @shadowBrandAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Already shadow branded: no new free inversion.'**
+  String get shadowBrandAlready;
+
+  /// No description provided for @titleNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} not added: the shadow brand was not accepted.'**
+  String titleNotAdded(String title);
+
+  /// No description provided for @wizBrandAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the shadow brand (−3 honor, −3 glory)'**
+  String get wizBrandAccept;
+
+  /// No description provided for @freeInversionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free inversion'**
+  String get freeInversionLabel;
+
+  /// No description provided for @wizErrBrandInversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the free inversion for your shadow brand (Question 18).'**
+  String get wizErrBrandInversion;
+
+  /// No description provided for @wizErrHeritageSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the skill your heritage grants (Question 18).'**
+  String get wizErrHeritageSkill;
+
+  /// No description provided for @wizErrHeritageUnheldSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Your heritage skill must be one in which you have no ranks (Question 18).'**
+  String get wizErrHeritageUnheldSkill;
+
+  /// No description provided for @wizQ1Ningyo.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Which clan\'s lands did your character grow up in?'**
+  String get wizQ1Ningyo;
+
+  /// No description provided for @ningyoClanLine.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 {ring} · +1 {skill} · Status of your choice, 20 to 24 (Core p. 306)'**
+  String ningyoClanLine(String ring, String skill);
+
+  /// No description provided for @wizQ2Ningyo.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Who is your family?'**
+  String get wizQ2Ningyo;
+
+  /// No description provided for @ningyoFamilyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Peasant family: +1 to one ring, +1 to two Trade skills · Glory 25 · 10 zeni'**
+  String get ningyoFamilyLine;
+
+  /// No description provided for @ningyoTradeSkillN.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade skill {n}'**
+  String ningyoTradeSkillN(int n);
+
+  /// No description provided for @wizQ7Skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'7. Skipped for this character (Core p. 306).'**
+  String get wizQ7Skipped;
+
+  /// No description provided for @wizQ18Ningyo.
+  ///
+  /// In en, this message translates to:
+  /// **'18. Who was your character named after? (one inherited item of rarity 5 or lower)'**
+  String get wizQ18Ningyo;
+
+  /// No description provided for @inheritedItemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Inherited item'**
+  String get inheritedItemLabel;
+
+  /// No description provided for @wizErrNingyoRing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the ring your family raises (Question 2).'**
+  String get wizErrNingyoRing;
+
+  /// No description provided for @wizErrNingyoTradeSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose two different Trade skills (Question 2).'**
+  String get wizErrNingyoTradeSkills;
+
+  /// No description provided for @wizErrNingyoHeirloom.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the item you inherited (Question 18).'**
+  String get wizErrNingyoHeirloom;
+
+  /// No description provided for @mistsongsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistsongs'**
+  String get mistsongsSection;
+
+  /// No description provided for @mistsongsChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{chosen} of {allowed} learned (one free Water invocation per school rank)'**
+  String mistsongsChosen(int chosen, int allowed);
+
+  /// No description provided for @chooseMistsong.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose mistsong'**
+  String get chooseMistsong;
+
+  /// No description provided for @mistsongLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'All mistsongs for this school rank are chosen'**
+  String get mistsongLimitReached;
+
+  /// No description provided for @noMistsongsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No mistsong chosen yet.'**
+  String get noMistsongsYet;
+
+  /// No description provided for @mistsongTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistsong'**
+  String get mistsongTag;
+
+  /// No description provided for @mistsongUsesPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Once per scene, one mistsong may be activated with Performance (Water) instead of Theology.'**
+  String get mistsongUsesPerformance;
+
+  /// No description provided for @shadowBrandAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add…'**
+  String get shadowBrandAdd;
+
+  /// No description provided for @shadowBrandNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No shadow brand. One is bestowed by a kagenari master or the Nothing (Hand of Secrets p. 107).'**
+  String get shadowBrandNone;
+
+  /// No description provided for @removeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can undo this right afterwards.'**
+  String get removeConfirmBody;
 }
 
 class _AppLocalizationsDelegate

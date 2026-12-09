@@ -792,6 +792,26 @@
                 "types": ["Interpersonal", "Mental"],
                 "effects": "",
                 "xp": 3
+            },
+            {
+                "name": "Object Reading",
+                "reference": {
+                    "book": "HoS",
+                    "page": 92
+                },
+                "ring": "Air",
+                "types": ["Interpersonal", "Mental"],
+                "effects": ""
+            },
+            {
+                "name": "Spy Network",
+                "reference": {
+                    "book": "HoS",
+                    "page": 92
+                },
+                "ring": "Water",
+                "types": ["Interpersonal"],
+                "effects": ""
             }
         ]
     },
@@ -1266,6 +1286,26 @@
                 },
                 "ring": "Void",
                 "types": ["Mental", "Spiritual"],
+                "effects": ""
+            },
+            {
+                "name": "Blending In",
+                "reference": {
+                    "book": "HoS",
+                    "page": 93
+                },
+                "ring": "Water",
+                "types": ["Mental", "Physical"],
+                "effects": ""
+            },
+            {
+                "name": "Freerunning",
+                "reference": {
+                    "book": "HoS",
+                    "page": 93
+                },
+                "ring": "Air",
+                "types": ["Physical"],
                 "effects": ""
             }
         ]
@@ -2152,6 +2192,16 @@
                 "ring": "Water",
                 "types": ["Infamy", "Interpersonal"],
                 "effects": ""
+            },
+            {
+                "name": "Switched at Birth",
+                "reference": {
+                    "book": "HoS",
+                    "page": 94
+                },
+                "ring": "Void",
+                "types": ["Fame", "Interpersonal"],
+                "effects": ""
             }
         ]
     },
@@ -2606,6 +2656,26 @@
                 },
                 "ring": "Air",
                 "types": ["Mental"],
+                "effects": ""
+            },
+            {
+                "name": "Fear of Love",
+                "reference": {
+                    "book": "HoS",
+                    "page": 95
+                },
+                "ring": "Water",
+                "types": ["Interpersonal", "Mental"],
+                "effects": ""
+            },
+            {
+                "name": "Chip on Their Shoulder",
+                "reference": {
+                    "book": "HoS",
+                    "page": 95
+                },
+                "ring": "Fire",
+                "types": ["Interpersonal", "Social"],
                 "effects": ""
             }
         ]

@@ -1377,6 +1377,32 @@
                     "value": 10,
                     "unit": "koku"
                 }
+            },
+            {
+                "name": "Yawara",
+                "reference": {
+                    "book": "HoS",
+                    "page": 98
+                },
+                "skill": "Unarmed",
+                "range": {
+                    "min": 0,
+                    "max": 0
+                },
+                "damage": 2,
+                "deadliness": 2,
+                "grips": [
+                    {
+                        "name": "1-hand",
+                        "effects": []
+                    }
+                ],
+                "qualities": ["Concealable", "Durable"],
+                "rarity": 2,
+                "price": {
+                    "value": 1,
+                    "unit": "bu"
+                }
             }
         ]
     },
@@ -1856,6 +1882,58 @@
                 "rarity": 8,
                 "price": {
                     "value": 15,
+                    "unit": "koku"
+                }
+            },
+            {
+                "name": "Sasumata",
+                "reference": {
+                    "book": "HoS",
+                    "page": 98
+                },
+                "skill": "Melee",
+                "range": {
+                    "min": 2,
+                    "max": 2
+                },
+                "damage": 3,
+                "deadliness": 2,
+                "grips": [
+                    {
+                        "name": "2-hand",
+                        "effects": []
+                    }
+                ],
+                "qualities": ["Snaring"],
+                "rarity": 4,
+                "price": {
+                    "value": 5,
+                    "unit": "koku"
+                }
+            },
+            {
+                "name": "Tsukubō",
+                "reference": {
+                    "book": "HoS",
+                    "page": 98
+                },
+                "skill": "Melee",
+                "range": {
+                    "min": 1,
+                    "max": 2
+                },
+                "damage": 2,
+                "deadliness": 3,
+                "grips": [
+                    {
+                        "name": "2-hand",
+                        "effects": []
+                    }
+                ],
+                "qualities": ["Snaring"],
+                "rarity": 4,
+                "price": {
+                    "value": 5,
                     "unit": "koku"
                 }
             }
