@@ -177,6 +177,41 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The Windows runner images of 2026-12-07 ship a Git for Windows that
+      # no longer includes unzip (actions/runner-images#15504), and the
+      # Flutter action's setup.sh calls it whenever its SDK cache misses
+      # (subosito/flutter-action#408). Stand in for it with the bsdtar that
+      # ships with Windows, which reads zip files. Does nothing once unzip
+      # is back on the image; remove when the action stops needing it.
+      - name: Provide unzip for the Flutter setup
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then
+            echo "unzip is available; nothing to do."
+            exit 0
+          fi
+          shim="$(cygpath -u "$RUNNER_TEMP")/unzip-shim"
+          mkdir -p "$shim"
+          cat > "$shim/unzip" <<'SHIM'
+          #!/usr/bin/env bash
+          # Stands in for `unzip [-q] [-o] ARCHIVE -d DIR`.
+          set -euo pipefail
+          archive=""
+          dir="."
+          while [ $# -gt 0 ]; do
+            case "$1" in
+              -d) dir="$2"; shift ;;
+              -*) ;;
+              *) archive="$1" ;;
+            esac
+            shift
+          done
+          mkdir -p "$dir"
+          "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$archive" -C "$dir"
+          SHIM
+          chmod +x "$shim/unzip"
+          cygpath -w "$shim" >> "$GITHUB_PATH"
+
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
