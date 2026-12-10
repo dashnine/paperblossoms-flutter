@@ -250,7 +250,7 @@ class GameData {
   /// stores it: universal 'Item Patterns' category, rank 1, XP = cost.
   static Technique patternAsTechnique(ItemPattern p) => Technique(
       name: p.name,
-      category: 'Item Patterns',
+      category: categoryItemPatterns,
       rank: 1,
       xp: p.xpCost,
       reference: p.reference);
@@ -318,8 +318,20 @@ class GameData {
   PersonalEffect? personalEffectByName(String name) =>
       _firstWhereOrNull(personalEffects, (p) => p.name == name);
 
+  ItemPattern? itemPatternByName(String name) =>
+      _firstWhereOrNull(itemPatterns, (p) => p.name == name);
+
   List<String> weaponCategories() =>
       {for (final w in weapons) w.category}.toList();
+
+  /// Whether the book has an item of this [type] called [name]. Asked by
+  /// type because two names are shared across types (an Umbrella is both a
+  /// weapon and a personal effect).
+  bool hasItem(String type, String name) => switch (type) {
+        itemTypeWeapon => weaponByName(name) != null,
+        itemTypeArmor => armorByName(name) != null,
+        _ => personalEffectByName(name) != null,
+      };
 
   /// The item type of [name]: 'Weapon', 'Armor', 'Personal Effect', or ''.
   String itemTypeOf(String name) {

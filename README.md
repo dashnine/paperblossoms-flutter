@@ -16,6 +16,7 @@ The application and author(s) are not affiliated with FFG or any other official 
 
 - Guided character creation following the Game of Twenty Questions
 - Character management: rings, skills, techniques, equipment, bonds, titles, and XP-tracked advancement (curriculum-aware, matching the rank-progress rules)
+- Equipment you can edit after adding it, with item patterns (Kakita, Yasunori Steel, …) that auto-adjust an item's stats and come off again exactly
 - PDF character sheet export
 - Localized interface and game data (English, French, German, Spanish)
 - Optional [Heroes of Rokugan](#heroes-of-rokugan-mode) organized-play mode (off by default)

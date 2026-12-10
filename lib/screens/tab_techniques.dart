@@ -5,6 +5,7 @@ import '../data_l10n.dart';
 import '../derived_stats.dart';
 import '../game_data.dart';
 import '../l10n/l10n.dart';
+import '../rules_constants.dart';
 import '../theme.dart';
 
 /// Tab 5: every technique the character knows (creation techniques plus
@@ -61,6 +62,10 @@ class _TechniqueCard extends StatelessWidget {
               ].join(' · '))
             else
               Text(context.l10n.customOrUnknownTechnique),
+            // Knowing a pattern is half of it: it goes on an item.
+            if (tech?.category == categoryItemPatterns)
+              Text(context.l10n.patternApplyHint,
+                  style: Theme.of(context).textTheme.bodySmall),
             if (shortDesc.isNotEmpty) Text(shortDesc),
             if (description.isNotEmpty)
               Padding(

@@ -1688,5 +1688,262 @@
   "mistsongUsesPerformance": "Once per scene, one mistsong may be activated with Performance (Water) instead of Theology.",
   "shadowBrandAdd": "Add…",
   "shadowBrandNone": "No shadow brand. One is bestowed by a kagenari master or the Nothing (Hand of Secrets p. 107).",
-  "removeConfirmBody": "You can undo this right afterwards."
+  "removeConfirmBody": "You can undo this right afterwards.",
+  "edit": "Edit",
+  "done": "Done",
+  "change": "Change",
+  "editItemTitle": "Edit Item",
+  "itemNotesLabel": "Notes",
+  "itemNotesHint": "A special rule, a ruling, where it came from…",
+  "noQualities": "No qualities",
+  "otherQualities": "Other qualities",
+  "noneOption": "(none)",
+  "sameAsWeapon": "Same as weapon",
+  "bookItemHint": "Book item, shown as “{name}”. You can give it a name of its own; it stays linked to its book entry.",
+  "@bookItemHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resetToBook": "Reset to book values",
+  "gripAlso": "This grip also: {qualities}",
+  "@gripAlso": {
+    "placeholders": {
+      "qualities": {
+        "type": "String"
+      }
+    }
+  },
+  "withPatterns": "With patterns: {value}",
+  "@withPatterns": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "patternsButton": "Patterns…",
+  "patternsSection": "Patterns",
+  "patternsTitle": "Patterns: {name}",
+  "@patternsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noPatternsOnItem": "No pattern. An item made in a pattern can be crafted, bought or found.",
+  "addPattern": "Add pattern…",
+  "choosePattern": "Choose a pattern",
+  "patternKnown": "Known",
+  "patternAutoAdjust": "Auto-adjust item stats",
+  "patternLabelOnly": "Label only: it does not change this item’s stats",
+  "patternBuiltIn": "Part of this item",
+  "patternNoChange": "No change to the stats",
+  "patternSituational": "Also has effects in play: see {reference}",
+  "@patternSituational": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "patternSecondNote": "Two patterns on one item take {ability}.",
+  "@patternSecondNote": {
+    "placeholders": {
+      "ability": {
+        "type": "String"
+      }
+    }
+  },
+  "patternMadeFor": "Made for {kind}",
+  "@patternMadeFor": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "patternAddTitle": "Add {pattern}?",
+  "@patternAddTitle": {
+    "placeholders": {
+      "pattern": {
+        "type": "String"
+      }
+    }
+  },
+  "patternAddAsLabel": "Add as label only",
+  "warnNotMadeFor": "It is made for {kind}, not for this item.",
+  "@warnNotMadeFor": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNotMadeForPlain": "It is not made for this kind of item.",
+  "warnMoreThanTwo": "The rules stop at two patterns on one item.",
+  "warnPartlyNotShown": "Part of what it does has no place on this kind of item; apply it yourself.",
+  "warnPartlyUnsupported": "This version of the app cannot apply part of this pattern.",
+  "madeForBladed": "bladed weapons",
+  "madeForBlunt": "blunt weapons",
+  "madeForPolearm": "polearms",
+  "madeForBow": "bows",
+  "madeForWeapon": "weapons",
+  "madeForArmor": "armor",
+  "madeForWeaponOrArmor": "weapons and armor",
+  "madeForBlastingPowder": "blasting powder",
+  "madeForParchment": "parchment and scrolls",
+  "madeForAnyItem": "any item",
+  "changeGains": "gains {quality}",
+  "@changeGains": {
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "changeLoses": "loses {quality}",
+  "@changeLoses": {
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "changeCancelled": "{quality} cancelled by {by}",
+  "@changeCancelled": {
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNotShown": "{change} (not shown on this item)",
+  "@changeNotShown": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "removedBy": "Removed by {pattern}",
+  "@removedBy": {
+    "placeholders": {
+      "pattern": {
+        "type": "String"
+      }
+    }
+  },
+  "addedBy": "{quality} (from {pattern})",
+  "@addedBy": {
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      },
+      "pattern": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfDateTitle": "These stats are not what the patterns give now",
+  "outOfDateBody": "The pattern rules changed, or a pattern is no longer in your game data. Nothing has been changed.",
+  "outOfDateUpdate": "Update the stats",
+  "outOfDateUpdateRemoves": "Updating removes {patterns} and what it changed.",
+  "@outOfDateUpdateRemoves": {
+    "placeholders": {
+      "patterns": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfDateKeep": "Keep these stats",
+  "outOfDateKeepNote": "Keeping them turns the patterns into labels.",
+  "itemChanged": "Changed {name}",
+  "@itemChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemAdded": "Added {name}",
+  "@itemAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsReset": "{count, plural, =1{Reset 1 item to book values} other{Reset {count} items to book values}}",
+  "@itemsReset": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookCheckButton": "Check items against the book",
+  "bookCheckTitle": "Items that differ from the book",
+  "bookCheckBody": "Tick the items to reset to their book values. Anything you changed on purpose can stay as it is.",
+  "bookCheckNone": "Every book item matches its book entry.",
+  "bookCheckReset": "Reset ticked items",
+  "bookCheckBadge": "{count, plural, =1{1 item differs from the book} other{{count} items differ from the book}}",
+  "@bookCheckBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternApplyHint": "Put it on an item from the Equipment tab.",
+  "editingBaseStats": "Patterns auto-adjust this item. You are editing its base stats; “Now” shows what each one becomes.",
+  "discardItemChanges": "Leave without keeping your changes to this item?",
+  "close": "Close",
+  "nowValue": "Now {value}",
+  "@nowValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "separateWithCommas": "Separate with commas",
+  "patternLabelSuffix": "{pattern} (label only)",
+  "@patternLabelSuffix": {
+    "placeholders": {
+      "pattern": {
+        "type": "String"
+      }
+    }
+  },
+  "patternWouldApply": "Switched on, it applies: {changes}",
+  "@patternWouldApply": {
+    "placeholders": {
+      "changes": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfDateKeepLost": "{patterns} is no longer in your game data and stays on the item as a plain quality.",
+  "@outOfDateKeepLost": {
+    "placeholders": {
+      "patterns": {
+        "type": "String"
+      }
+    }
+  },
+  "bookItemRenamedHint": "Book item: {name}, under a name of its own.",
+  "@bookItemRenamedHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

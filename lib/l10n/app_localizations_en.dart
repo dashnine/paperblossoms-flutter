@@ -2991,4 +2991,303 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeConfirmBody => 'You can undo this right afterwards.';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get editItemTitle => 'Edit Item';
+
+  @override
+  String get itemNotesLabel => 'Notes';
+
+  @override
+  String get itemNotesHint => 'A special rule, a ruling, where it came from…';
+
+  @override
+  String get noQualities => 'No qualities';
+
+  @override
+  String get otherQualities => 'Other qualities';
+
+  @override
+  String get noneOption => '(none)';
+
+  @override
+  String get sameAsWeapon => 'Same as weapon';
+
+  @override
+  String bookItemHint(String name) {
+    return 'Book item, shown as “$name”. You can give it a name of its own; it stays linked to its book entry.';
+  }
+
+  @override
+  String get resetToBook => 'Reset to book values';
+
+  @override
+  String gripAlso(String qualities) {
+    return 'This grip also: $qualities';
+  }
+
+  @override
+  String withPatterns(String value) {
+    return 'With patterns: $value';
+  }
+
+  @override
+  String get patternsButton => 'Patterns…';
+
+  @override
+  String get patternsSection => 'Patterns';
+
+  @override
+  String patternsTitle(String name) {
+    return 'Patterns: $name';
+  }
+
+  @override
+  String get noPatternsOnItem =>
+      'No pattern. An item made in a pattern can be crafted, bought or found.';
+
+  @override
+  String get addPattern => 'Add pattern…';
+
+  @override
+  String get choosePattern => 'Choose a pattern';
+
+  @override
+  String get patternKnown => 'Known';
+
+  @override
+  String get patternAutoAdjust => 'Auto-adjust item stats';
+
+  @override
+  String get patternLabelOnly =>
+      'Label only: it does not change this item’s stats';
+
+  @override
+  String get patternBuiltIn => 'Part of this item';
+
+  @override
+  String get patternNoChange => 'No change to the stats';
+
+  @override
+  String patternSituational(String reference) {
+    return 'Also has effects in play: see $reference';
+  }
+
+  @override
+  String patternSecondNote(String ability) {
+    return 'Two patterns on one item take $ability.';
+  }
+
+  @override
+  String patternMadeFor(String kind) {
+    return 'Made for $kind';
+  }
+
+  @override
+  String patternAddTitle(String pattern) {
+    return 'Add $pattern?';
+  }
+
+  @override
+  String get patternAddAsLabel => 'Add as label only';
+
+  @override
+  String warnNotMadeFor(String kind) {
+    return 'It is made for $kind, not for this item.';
+  }
+
+  @override
+  String get warnNotMadeForPlain => 'It is not made for this kind of item.';
+
+  @override
+  String get warnMoreThanTwo => 'The rules stop at two patterns on one item.';
+
+  @override
+  String get warnPartlyNotShown =>
+      'Part of what it does has no place on this kind of item; apply it yourself.';
+
+  @override
+  String get warnPartlyUnsupported =>
+      'This version of the app cannot apply part of this pattern.';
+
+  @override
+  String get madeForBladed => 'bladed weapons';
+
+  @override
+  String get madeForBlunt => 'blunt weapons';
+
+  @override
+  String get madeForPolearm => 'polearms';
+
+  @override
+  String get madeForBow => 'bows';
+
+  @override
+  String get madeForWeapon => 'weapons';
+
+  @override
+  String get madeForArmor => 'armor';
+
+  @override
+  String get madeForWeaponOrArmor => 'weapons and armor';
+
+  @override
+  String get madeForBlastingPowder => 'blasting powder';
+
+  @override
+  String get madeForParchment => 'parchment and scrolls';
+
+  @override
+  String get madeForAnyItem => 'any item';
+
+  @override
+  String changeGains(String quality) {
+    return 'gains $quality';
+  }
+
+  @override
+  String changeLoses(String quality) {
+    return 'loses $quality';
+  }
+
+  @override
+  String changeCancelled(String quality, String by) {
+    return '$quality cancelled by $by';
+  }
+
+  @override
+  String changeNotShown(String change) {
+    return '$change (not shown on this item)';
+  }
+
+  @override
+  String removedBy(String pattern) {
+    return 'Removed by $pattern';
+  }
+
+  @override
+  String addedBy(String quality, String pattern) {
+    return '$quality (from $pattern)';
+  }
+
+  @override
+  String get outOfDateTitle => 'These stats are not what the patterns give now';
+
+  @override
+  String get outOfDateBody =>
+      'The pattern rules changed, or a pattern is no longer in your game data. Nothing has been changed.';
+
+  @override
+  String get outOfDateUpdate => 'Update the stats';
+
+  @override
+  String outOfDateUpdateRemoves(String patterns) {
+    return 'Updating removes $patterns and what it changed.';
+  }
+
+  @override
+  String get outOfDateKeep => 'Keep these stats';
+
+  @override
+  String get outOfDateKeepNote =>
+      'Keeping them turns the patterns into labels.';
+
+  @override
+  String itemChanged(String name) {
+    return 'Changed $name';
+  }
+
+  @override
+  String itemAdded(String name) {
+    return 'Added $name';
+  }
+
+  @override
+  String itemsReset(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reset $count items to book values',
+      one: 'Reset 1 item to book values',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookCheckButton => 'Check items against the book';
+
+  @override
+  String get bookCheckTitle => 'Items that differ from the book';
+
+  @override
+  String get bookCheckBody =>
+      'Tick the items to reset to their book values. Anything you changed on purpose can stay as it is.';
+
+  @override
+  String get bookCheckNone => 'Every book item matches its book entry.';
+
+  @override
+  String get bookCheckReset => 'Reset ticked items';
+
+  @override
+  String bookCheckBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items differ from the book',
+      one: '1 item differs from the book',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patternApplyHint => 'Put it on an item from the Equipment tab.';
+
+  @override
+  String get editingBaseStats =>
+      'Patterns auto-adjust this item. You are editing its base stats; “Now” shows what each one becomes.';
+
+  @override
+  String get discardItemChanges =>
+      'Leave without keeping your changes to this item?';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String nowValue(String value) {
+    return 'Now $value';
+  }
+
+  @override
+  String get separateWithCommas => 'Separate with commas';
+
+  @override
+  String patternLabelSuffix(String pattern) {
+    return '$pattern (label only)';
+  }
+
+  @override
+  String patternWouldApply(String changes) {
+    return 'Switched on, it applies: $changes';
+  }
+
+  @override
+  String outOfDateKeepLost(String patterns) {
+    return '$patterns is no longer in your game data and stays on the item as a plain quality.';
+  }
+
+  @override
+  String bookItemRenamedHint(String name) {
+    return 'Book item: $name, under a name of its own.';
+  }
 }

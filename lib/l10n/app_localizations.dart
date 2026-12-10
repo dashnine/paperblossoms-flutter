@@ -5135,6 +5135,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can undo this right afterwards.'**
   String get removeConfirmBody;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @editItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Item'**
+  String get editItemTitle;
+
+  /// No description provided for @itemNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get itemNotesLabel;
+
+  /// No description provided for @itemNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A special rule, a ruling, where it came from…'**
+  String get itemNotesHint;
+
+  /// No description provided for @noQualities.
+  ///
+  /// In en, this message translates to:
+  /// **'No qualities'**
+  String get noQualities;
+
+  /// No description provided for @otherQualities.
+  ///
+  /// In en, this message translates to:
+  /// **'Other qualities'**
+  String get otherQualities;
+
+  /// No description provided for @noneOption.
+  ///
+  /// In en, this message translates to:
+  /// **'(none)'**
+  String get noneOption;
+
+  /// No description provided for @sameAsWeapon.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as weapon'**
+  String get sameAsWeapon;
+
+  /// No description provided for @bookItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Book item, shown as “{name}”. You can give it a name of its own; it stays linked to its book entry.'**
+  String bookItemHint(String name);
+
+  /// No description provided for @resetToBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to book values'**
+  String get resetToBook;
+
+  /// No description provided for @gripAlso.
+  ///
+  /// In en, this message translates to:
+  /// **'This grip also: {qualities}'**
+  String gripAlso(String qualities);
+
+  /// No description provided for @withPatterns.
+  ///
+  /// In en, this message translates to:
+  /// **'With patterns: {value}'**
+  String withPatterns(String value);
+
+  /// No description provided for @patternsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns…'**
+  String get patternsButton;
+
+  /// No description provided for @patternsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns'**
+  String get patternsSection;
+
+  /// No description provided for @patternsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns: {name}'**
+  String patternsTitle(String name);
+
+  /// No description provided for @noPatternsOnItem.
+  ///
+  /// In en, this message translates to:
+  /// **'No pattern. An item made in a pattern can be crafted, bought or found.'**
+  String get noPatternsOnItem;
+
+  /// No description provided for @addPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pattern…'**
+  String get addPattern;
+
+  /// No description provided for @choosePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a pattern'**
+  String get choosePattern;
+
+  /// No description provided for @patternKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Known'**
+  String get patternKnown;
+
+  /// No description provided for @patternAutoAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-adjust item stats'**
+  String get patternAutoAdjust;
+
+  /// No description provided for @patternLabelOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Label only: it does not change this item’s stats'**
+  String get patternLabelOnly;
+
+  /// No description provided for @patternBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of this item'**
+  String get patternBuiltIn;
+
+  /// No description provided for @patternNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No change to the stats'**
+  String get patternNoChange;
+
+  /// No description provided for @patternSituational.
+  ///
+  /// In en, this message translates to:
+  /// **'Also has effects in play: see {reference}'**
+  String patternSituational(String reference);
+
+  /// No description provided for @patternSecondNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Two patterns on one item take {ability}.'**
+  String patternSecondNote(String ability);
+
+  /// No description provided for @patternMadeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Made for {kind}'**
+  String patternMadeFor(String kind);
+
+  /// No description provided for @patternAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {pattern}?'**
+  String patternAddTitle(String pattern);
+
+  /// No description provided for @patternAddAsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as label only'**
+  String get patternAddAsLabel;
+
+  /// No description provided for @warnNotMadeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'It is made for {kind}, not for this item.'**
+  String warnNotMadeFor(String kind);
+
+  /// No description provided for @warnNotMadeForPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not made for this kind of item.'**
+  String get warnNotMadeForPlain;
+
+  /// No description provided for @warnMoreThanTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules stop at two patterns on one item.'**
+  String get warnMoreThanTwo;
+
+  /// No description provided for @warnPartlyNotShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of what it does has no place on this kind of item; apply it yourself.'**
+  String get warnPartlyNotShown;
+
+  /// No description provided for @warnPartlyUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app cannot apply part of this pattern.'**
+  String get warnPartlyUnsupported;
+
+  /// No description provided for @madeForBladed.
+  ///
+  /// In en, this message translates to:
+  /// **'bladed weapons'**
+  String get madeForBladed;
+
+  /// No description provided for @madeForBlunt.
+  ///
+  /// In en, this message translates to:
+  /// **'blunt weapons'**
+  String get madeForBlunt;
+
+  /// No description provided for @madeForPolearm.
+  ///
+  /// In en, this message translates to:
+  /// **'polearms'**
+  String get madeForPolearm;
+
+  /// No description provided for @madeForBow.
+  ///
+  /// In en, this message translates to:
+  /// **'bows'**
+  String get madeForBow;
+
+  /// No description provided for @madeForWeapon.
+  ///
+  /// In en, this message translates to:
+  /// **'weapons'**
+  String get madeForWeapon;
+
+  /// No description provided for @madeForArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'armor'**
+  String get madeForArmor;
+
+  /// No description provided for @madeForWeaponOrArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'weapons and armor'**
+  String get madeForWeaponOrArmor;
+
+  /// No description provided for @madeForBlastingPowder.
+  ///
+  /// In en, this message translates to:
+  /// **'blasting powder'**
+  String get madeForBlastingPowder;
+
+  /// No description provided for @madeForParchment.
+  ///
+  /// In en, this message translates to:
+  /// **'parchment and scrolls'**
+  String get madeForParchment;
+
+  /// No description provided for @madeForAnyItem.
+  ///
+  /// In en, this message translates to:
+  /// **'any item'**
+  String get madeForAnyItem;
+
+  /// No description provided for @changeGains.
+  ///
+  /// In en, this message translates to:
+  /// **'gains {quality}'**
+  String changeGains(String quality);
+
+  /// No description provided for @changeLoses.
+  ///
+  /// In en, this message translates to:
+  /// **'loses {quality}'**
+  String changeLoses(String quality);
+
+  /// No description provided for @changeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{quality} cancelled by {by}'**
+  String changeCancelled(String quality, String by);
+
+  /// No description provided for @changeNotShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} (not shown on this item)'**
+  String changeNotShown(String change);
+
+  /// No description provided for @removedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed by {pattern}'**
+  String removedBy(String pattern);
+
+  /// No description provided for @addedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{quality} (from {pattern})'**
+  String addedBy(String quality, String pattern);
+
+  /// No description provided for @outOfDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'These stats are not what the patterns give now'**
+  String get outOfDateTitle;
+
+  /// No description provided for @outOfDateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The pattern rules changed, or a pattern is no longer in your game data. Nothing has been changed.'**
+  String get outOfDateBody;
+
+  /// No description provided for @outOfDateUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the stats'**
+  String get outOfDateUpdate;
+
+  /// No description provided for @outOfDateUpdateRemoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating removes {patterns} and what it changed.'**
+  String outOfDateUpdateRemoves(String patterns);
+
+  /// No description provided for @outOfDateKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep these stats'**
+  String get outOfDateKeep;
+
+  /// No description provided for @outOfDateKeepNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping them turns the patterns into labels.'**
+  String get outOfDateKeepNote;
+
+  /// No description provided for @itemChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed {name}'**
+  String itemChanged(String name);
+
+  /// No description provided for @itemAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name}'**
+  String itemAdded(String name);
+
+  /// No description provided for @itemsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Reset 1 item to book values} other{Reset {count} items to book values}}'**
+  String itemsReset(int count);
+
+  /// No description provided for @bookCheckButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check items against the book'**
+  String get bookCheckButton;
+
+  /// No description provided for @bookCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items that differ from the book'**
+  String get bookCheckTitle;
+
+  /// No description provided for @bookCheckBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the items to reset to their book values. Anything you changed on purpose can stay as it is.'**
+  String get bookCheckBody;
+
+  /// No description provided for @bookCheckNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every book item matches its book entry.'**
+  String get bookCheckNone;
+
+  /// No description provided for @bookCheckReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset ticked items'**
+  String get bookCheckReset;
+
+  /// No description provided for @bookCheckBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item differs from the book} other{{count} items differ from the book}}'**
+  String bookCheckBadge(int count);
+
+  /// No description provided for @patternApplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Put it on an item from the Equipment tab.'**
+  String get patternApplyHint;
+
+  /// No description provided for @editingBaseStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns auto-adjust this item. You are editing its base stats; “Now” shows what each one becomes.'**
+  String get editingBaseStats;
+
+  /// No description provided for @discardItemChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without keeping your changes to this item?'**
+  String get discardItemChanges;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @nowValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {value}'**
+  String nowValue(String value);
+
+  /// No description provided for @separateWithCommas.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate with commas'**
+  String get separateWithCommas;
+
+  /// No description provided for @patternLabelSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'{pattern} (label only)'**
+  String patternLabelSuffix(String pattern);
+
+  /// No description provided for @patternWouldApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched on, it applies: {changes}'**
+  String patternWouldApply(String changes);
+
+  /// No description provided for @outOfDateKeepLost.
+  ///
+  /// In en, this message translates to:
+  /// **'{patterns} is no longer in your game data and stays on the item as a plain quality.'**
+  String outOfDateKeepLost(String patterns);
+
+  /// No description provided for @bookItemRenamedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Book item: {name}, under a name of its own.'**
+  String bookItemRenamedHint(String name);
 }
 
 class _AppLocalizationsDelegate

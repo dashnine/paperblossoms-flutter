@@ -8,6 +8,7 @@ import '../character.dart';
 import '../game_data.dart';
 import '../game_data_models.dart';
 import '../item.dart';
+import '../item_profile.dart';
 import '../rules_constants.dart';
 
 /// Skills every character may pick from when diverging from Bushidō (Q8).
@@ -932,6 +933,11 @@ class WizardState {
   // Assembly (page 7)
   // ---------------------------------------------------------------------
 
+  /// [item] with [extra] qualities after its own (a grip's included), none
+  /// of them twice.
+  static Item _withExtra(Item item, List<String> extra) =>
+      item..qualities = withQualities(item.qualities, extra);
+
   /// Builds items for [name] the way page 7 populateItemFields does: weapons
   /// get one item per grip, unknown names become a bare personal effect.
   static List<Item> itemsFor(String name,
@@ -941,20 +947,18 @@ class WizardState {
     if (weapon != null) {
       return [
         for (final grip in weapon.grips)
-          Item.fromWeapon(weapon, grip)
-            ..qualities = [...weapon.qualities, ...extraQualities]
+          _withExtra(Item.fromWeapon(weapon, grip), extraQualities)
       ];
     }
     final armor = gameData.armorByName(name);
     if (armor != null) {
       return [
-        Item.fromArmor(armor)
-          ..qualities = [...armor.qualities, ...extraQualities]
+        _withExtra(Item.fromArmor(armor), extraQualities)
       ];
     }
     final effect = gameData.personalEffectByName(name);
     if (effect != null) {
-      return [Item.fromPersonalEffect(effect)..qualities = extraQualities];
+      return [_withExtra(Item.fromPersonalEffect(effect), extraQualities)];
     }
     return [Item(type: itemTypePersonalEffect, name: name)];
   }
@@ -1304,7 +1308,8 @@ class WizardState {
           q18Secondary.isNotEmpty) {
         for (final item in items) {
           if (item.name == q18Secondary) {
-            item.qualities = [...item.qualities, 'Sacred', 'Forbidden'];
+            item.qualities =
+                withQualities(item.qualities, ['Sacred', 'Forbidden']);
           }
         }
       }

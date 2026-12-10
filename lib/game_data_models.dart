@@ -2,6 +2,7 @@
 // Field names mirror the JSON keys of the original Paper Blossoms data files
 // so the user homebrew overlay can round-trip through the same shapes.
 
+import 'item_profile.dart';
 import 'rules_constants.dart';
 
 class Reference {
@@ -536,12 +537,14 @@ class PersonalEffect {
   final String name;
   final Price price;
   final int rarity;
+  final List<String> qualities;
   final Reference reference;
 
   const PersonalEffect({
     required this.name,
     this.price = const Price(),
     this.rarity = 0,
+    this.qualities = const [],
     this.reference = const Reference(),
   });
 
@@ -549,12 +552,14 @@ class PersonalEffect {
       : name = json['name'] ?? '',
         price = Price.fromJson(json['price'] ?? {}),
         rarity = json['rarity'] ?? 0,
+        qualities = List<String>.from(json['qualities'] ?? []),
         reference = Reference.fromJson(json['reference'] ?? {});
 
   Map<String, dynamic> toJson() => {
         'name': name,
         'price': price.toJson(),
         'rarity': rarity,
+        if (qualities.isNotEmpty) 'qualities': qualities,
         'reference': reference.toJson(),
       };
 }
@@ -573,32 +578,286 @@ class Quality {
       {'name': name, 'reference': reference.toJson()};
 }
 
+/// Which items something is for: an item pattern as a whole (`applies_to`)
+/// or one of its effects (`when`). One vocabulary, one parser, and one
+/// evaluator ([matcherAccepts] in lib/item_patterns.dart) for both.
+///
+/// [types], [except], [has], [lacks] and [stats] must all hold. [categories],
+/// [items] and [hasAny] are alternatives: when any is given, one must match
+/// (a "bladed weapon" is a sword, or a named ax, or anything Razor-edged).
+class ItemMatcher {
+  final List<String> types;
+  final List<String> categories;
+  final List<String> items;
+  final List<String> hasAny;
+  final List<String> except;
+  final List<String> has;
+  final List<String> lacks;
+  final Map<ItemStat, ({int? min, int? max})> stats;
+
+  /// A key this build does not know was present, so the answer cannot be
+  /// trusted; whatever the matcher guards is reported as unsupported.
+  final bool unsupported;
+
+  const ItemMatcher({
+    this.types = const [],
+    this.categories = const [],
+    this.items = const [],
+    this.hasAny = const [],
+    this.except = const [],
+    this.has = const [],
+    this.lacks = const [],
+    this.stats = const {},
+    this.unsupported = false,
+  });
+
+  static const _listKeys = {
+    'types', 'categories', 'items', 'has_any', 'except', 'has', 'lacks', //
+  };
+
+  factory ItemMatcher.fromJson(Object? json) {
+    if (json == null) return const ItemMatcher();
+    if (json is! Map) return const ItemMatcher(unsupported: true);
+    final stats = <ItemStat, ({int? min, int? max})>{};
+    var unsupported = false;
+    for (final entry in json.entries) {
+      if (_listKeys.contains(entry.key)) continue;
+      final stat = ItemStat.byKey('${entry.key}');
+      final range = entry.value;
+      if (stat == null || range is! Map) {
+        unsupported = true;
+      } else {
+        stats[stat] = (min: _intOrNull(range['min']), max: _intOrNull(range['max']));
+      }
+    }
+    return ItemMatcher(
+      types: _strings(json['types']),
+      categories: _strings(json['categories']),
+      items: _strings(json['items']),
+      hasAny: _strings(json['has_any']),
+      except: _strings(json['except']),
+      has: _strings(json['has']),
+      lacks: _strings(json['lacks']),
+      stats: stats,
+      unsupported: unsupported,
+    );
+  }
+}
+
+int? _intOrNull(Object? value) => value is int ? value : null;
+
+/// A JSON string or list of strings, as a list ("gain": "Durable" reads the
+/// same as "gain": ["Durable"]).
+List<String> _strings(Object? value) => switch (value) {
+      String s => [s],
+      List l => [for (final e in l) if (e is String) e],
+      _ => const [],
+    };
+
+/// One thing an item pattern does to an item's profile, applied when its
+/// [when] accepts the item as it was before any pattern. A closed set: the
+/// engine and the text that describes a change both switch over it, so a
+/// new kind of effect cannot be added to one and forgotten in the other.
+sealed class PatternEffect {
+  final ItemMatcher when;
+  const PatternEffect(this.when);
+
+  /// The effects of one pattern. Nothing here throws: an entry or key this
+  /// build cannot read becomes an [UnsupportedEffect] that the item shows
+  /// as "this version cannot apply part of this pattern".
+  static List<PatternEffect> listFromJson(Object? json) {
+    if (json is! List) return const [];
+    final effects = <PatternEffect>[];
+    for (final entry in json) {
+      if (entry is! Map) {
+        effects.add(const UnsupportedEffect());
+        continue;
+      }
+      final when = ItemMatcher.fromJson(entry['when']);
+      if (when.unsupported) {
+        effects.add(const UnsupportedEffect());
+        continue;
+      }
+      for (final key in entry.keys) {
+        final value = entry[key];
+        switch (key) {
+          case 'when' || 'never':
+            break;
+          case 'add' when value is Map:
+            final amounts = <ItemStat, int>{};
+            var unknown = false;
+            for (final stat in value.entries) {
+              final known = ItemStat.byKey('${stat.key}');
+              if (known == null || stat.value is! int) {
+                unknown = true;
+              } else {
+                amounts[known] = stat.value;
+              }
+            }
+            if (amounts.isNotEmpty) effects.add(AddStats(when, amounts));
+            if (unknown) effects.add(const UnsupportedEffect());
+          case 'gain':
+            effects.add(GainQualities(when, _strings(value)));
+          case 'lose':
+            effects.add(LoseQualities(when, _strings(value),
+                never: entry['never'] == true));
+          case 'price' when value is Map && value['multiply'] is num:
+            effects.add(ChangePrice(when,
+                multiply: (value['multiply'] as num).toDouble(),
+                roundUp: value['round'] == 'up'));
+          default:
+            effects.add(const UnsupportedEffect());
+        }
+      }
+    }
+    return effects;
+  }
+}
+
+/// Adds to (or, negative, takes from) the item's numbers.
+final class AddStats extends PatternEffect {
+  final Map<ItemStat, int> amounts;
+  const AddStats(super.when, this.amounts);
+}
+
+final class GainQualities extends PatternEffect {
+  final List<String> qualities;
+  const GainQualities(super.when, this.qualities);
+}
+
+/// Takes qualities away; with [never] the item can never gain them either
+/// (Yasunori Steel, Shadowlands p. 109).
+final class LoseQualities extends PatternEffect {
+  final List<String> qualities;
+  final bool never;
+  const LoseQualities(super.when, this.qualities, {this.never = false});
+}
+
+/// Scales the price in its own unit (the Ichirō pattern halves it, rounding
+/// up: Fields of Victory p. 94).
+final class ChangePrice extends PatternEffect {
+  final double multiply;
+  final bool roundUp;
+  const ChangePrice(super.when, {required this.multiply, this.roundUp = false});
+}
+
+/// An effect written for a newer build than this one.
+final class UnsupportedEffect extends PatternEffect {
+  const UnsupportedEffect() : super(const ItemMatcher());
+}
+
+/// What a pattern says it is made for, in the book's words; picks the label
+/// the app shows ("made for bladed weapons"). [other] is a homebrew pattern
+/// that names its own ([ItemPattern.madeForLabel]) or names nothing.
+enum PatternKind {
+  bladedWeapon('bladed'),
+  bluntWeapon('blunt'),
+  polearm('polearm'),
+  bow('bow'),
+  weapon('weapon'),
+  armor('armor'),
+  weaponOrArmor('weapon_or_armor'),
+  blastingPowder('blasting_powder'),
+  parchment('parchment'),
+  anyItem('any'),
+  other('');
+
+  const PatternKind(this.key);
+  final String key;
+
+  static PatternKind fromJson(Object? key) => values.firstWhere(
+      (kind) => kind.key.isNotEmpty && kind.key == key,
+      orElse: () => other);
+}
+
+/// An item pattern (Shadowlands p. 109): a way of making an item, learned
+/// as a technique and carried by the items made in it.
+///
+/// Upstream data has the name, the XP cost to learn it and the rarity
+/// modifier. Which items it is made for ([appliesTo]) and what it does to
+/// their profile ([effects]) are this app's own keys. A pattern without
+/// them — an older homebrew pack — still works: it labels the item and
+/// moves its rarity.
 class ItemPattern {
   final String name;
   final int xpCost;
   final int rarityModifier;
+
+  /// The lowest rarity the modifier can leave (Ichirō: "to a minimum of 1").
+  final int rarityMin;
   final Reference reference;
+  final PatternKind kind;
+
+  /// A homebrew pattern's own words for what it is made for.
+  final String madeForLabel;
+  final ItemMatcher appliesTo;
+  final List<PatternEffect> effects;
+
+  /// The pattern also does things in play that no profile can show; the
+  /// item then points at the book.
+  final bool situational;
+
+  /// The app's own keys exactly as read, so writing a pattern back loses
+  /// nothing this build did not understand. Null when the data had none.
+  final Map<String, dynamic> _appKeys;
 
   const ItemPattern({
     required this.name,
     this.xpCost = 0,
     this.rarityModifier = 0,
+    this.rarityMin = 0,
     this.reference = const Reference(),
-  });
+    this.kind = PatternKind.other,
+    this.madeForLabel = '',
+    this.appliesTo = const ItemMatcher(),
+    this.effects = const [],
+    this.situational = false,
+  }) : _appKeys = const {};
+
+  static const _appKeyNames = {
+    'applies_to', 'effects', 'rarity_min', 'situational', //
+  };
 
   ItemPattern.fromJson(Map<String, dynamic> json)
-      : name = json['name'] ?? '',
-        xpCost = json['xp_cost'] ?? 0,
-        rarityModifier = json['rarity_modifier'] ?? 0,
-        reference = Reference.fromJson(json['reference'] ?? {});
+      : name = '${json['name'] ?? ''}',
+        xpCost = _intOrNull(json['xp_cost']) ?? 0,
+        rarityModifier = _intOrNull(json['rarity_modifier']) ?? 0,
+        rarityMin = _intOrNull(json['rarity_min']) ?? 0,
+        reference = Reference.fromJson(
+            json['reference'] is Map<String, dynamic> ? json['reference'] : {}),
+        kind = PatternKind.fromJson(_mapOrEmpty(json['applies_to'])['kind']),
+        madeForLabel = '${_mapOrEmpty(json['applies_to'])['label'] ?? ''}',
+        appliesTo = ItemMatcher.fromJson({
+          for (final entry in _mapOrEmpty(json['applies_to']).entries)
+            if (entry.key != 'kind' && entry.key != 'label')
+              entry.key: entry.value,
+        }),
+        effects = PatternEffect.listFromJson(json['effects']),
+        situational = json['situational'] == true,
+        _appKeys = {
+          for (final key in _appKeyNames)
+            if (json.containsKey(key)) key: json[key],
+        };
+
+  /// Whether the data says what the pattern does at all (even "nothing":
+  /// an empty list). Every bundled pattern must; see the validation test.
+  bool get declaresEffects =>
+      _appKeys.containsKey('effects') && _appKeys.containsKey('applies_to');
+
+  /// Part of the pattern was written for a newer build than this one.
+  bool get partlyUnsupported =>
+      appliesTo.unsupported || effects.any((e) => e is UnsupportedEffect);
 
   Map<String, dynamic> toJson() => {
         'name': name,
         'xp_cost': xpCost,
         'rarity_modifier': rarityModifier,
         'reference': reference.toJson(),
+        ..._appKeys,
       };
 }
+
+Map _mapOrEmpty(Object? value) => value is Map ? value : const {};
 
 class HeritageOutcome {
   final int rollMin;

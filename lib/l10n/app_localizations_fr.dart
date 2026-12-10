@@ -3031,4 +3031,308 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get removeConfirmBody => 'Vous pourrez annuler juste après.';
+
+  @override
+  String get edit => 'Modifier';
+
+  @override
+  String get done => 'Terminé';
+
+  @override
+  String get change => 'Changer';
+
+  @override
+  String get editItemTitle => 'Modifier l’objet';
+
+  @override
+  String get itemNotesLabel => 'Notes';
+
+  @override
+  String get itemNotesHint =>
+      'Une règle spéciale, une décision du MJ, sa provenance…';
+
+  @override
+  String get noQualities => 'Aucune qualité';
+
+  @override
+  String get otherQualities => 'Autres qualités';
+
+  @override
+  String get noneOption => '(aucune)';
+
+  @override
+  String get sameAsWeapon => 'Comme l’arme';
+
+  @override
+  String bookItemHint(String name) {
+    return 'Objet du livre, affiché « $name ». Vous pouvez lui donner un nom ; il reste lié à son entrée du livre.';
+  }
+
+  @override
+  String get resetToBook => 'Rétablir les valeurs du livre';
+
+  @override
+  String gripAlso(String qualities) {
+    return 'Cette prise aussi : $qualities';
+  }
+
+  @override
+  String withPatterns(String value) {
+    return 'Avec schémas : $value';
+  }
+
+  @override
+  String get patternsButton => 'Schémas…';
+
+  @override
+  String get patternsSection => 'Schémas';
+
+  @override
+  String patternsTitle(String name) {
+    return 'Schémas : $name';
+  }
+
+  @override
+  String get noPatternsOnItem =>
+      'Aucun schéma. Un objet fabriqué selon un schéma peut être forgé, acheté ou trouvé.';
+
+  @override
+  String get addPattern => 'Ajouter un schéma…';
+
+  @override
+  String get choosePattern => 'Choisir un schéma';
+
+  @override
+  String get patternKnown => 'Connu';
+
+  @override
+  String get patternAutoAdjust =>
+      'Ajuster automatiquement les valeurs de l’objet';
+
+  @override
+  String get patternLabelOnly =>
+      'Étiquette seule : il ne modifie pas les valeurs de cet objet';
+
+  @override
+  String get patternBuiltIn => 'Fait partie de cet objet';
+
+  @override
+  String get patternNoChange => 'Aucun changement de valeurs';
+
+  @override
+  String patternSituational(String reference) {
+    return 'A aussi des effets en jeu : voir $reference';
+  }
+
+  @override
+  String patternSecondNote(String ability) {
+    return 'Deux schémas sur un même objet demandent $ability.';
+  }
+
+  @override
+  String patternMadeFor(String kind) {
+    return 'Conçu pour $kind';
+  }
+
+  @override
+  String patternAddTitle(String pattern) {
+    return 'Ajouter $pattern ?';
+  }
+
+  @override
+  String get patternAddAsLabel => 'Ajouter comme étiquette seule';
+
+  @override
+  String warnNotMadeFor(String kind) {
+    return 'Il est conçu pour $kind, pas pour cet objet.';
+  }
+
+  @override
+  String get warnNotMadeForPlain => 'Il n’est pas conçu pour ce type d’objet.';
+
+  @override
+  String get warnMoreThanTwo =>
+      'Les règles s’arrêtent à deux schémas par objet.';
+
+  @override
+  String get warnPartlyNotShown =>
+      'Une partie de ses effets n’a pas de place sur ce type d’objet ; appliquez-la vous-même.';
+
+  @override
+  String get warnPartlyUnsupported =>
+      'Cette version de l’application ne peut pas appliquer une partie de ce schéma.';
+
+  @override
+  String get madeForBladed => 'les armes à lame';
+
+  @override
+  String get madeForBlunt => 'les armes contondantes';
+
+  @override
+  String get madeForPolearm => 'les armes d’hast';
+
+  @override
+  String get madeForBow => 'les arcs';
+
+  @override
+  String get madeForWeapon => 'les armes';
+
+  @override
+  String get madeForArmor => 'les armures';
+
+  @override
+  String get madeForWeaponOrArmor => 'les armes et armures';
+
+  @override
+  String get madeForBlastingPowder => 'la poudre explosive';
+
+  @override
+  String get madeForParchment => 'les parchemins et rouleaux';
+
+  @override
+  String get madeForAnyItem => 'tout objet';
+
+  @override
+  String changeGains(String quality) {
+    return 'gagne $quality';
+  }
+
+  @override
+  String changeLoses(String quality) {
+    return 'perd $quality';
+  }
+
+  @override
+  String changeCancelled(String quality, String by) {
+    return '$quality annulé par $by';
+  }
+
+  @override
+  String changeNotShown(String change) {
+    return '$change (non affiché sur cet objet)';
+  }
+
+  @override
+  String removedBy(String pattern) {
+    return 'Retiré par $pattern';
+  }
+
+  @override
+  String addedBy(String quality, String pattern) {
+    return '$quality (par $pattern)';
+  }
+
+  @override
+  String get outOfDateTitle =>
+      'Ces valeurs ne sont plus celles que donnent les schémas';
+
+  @override
+  String get outOfDateBody =>
+      'Les règles des schémas ont changé, ou un schéma n’est plus dans vos données de jeu. Rien n’a été modifié.';
+
+  @override
+  String get outOfDateUpdate => 'Mettre à jour les valeurs';
+
+  @override
+  String outOfDateUpdateRemoves(String patterns) {
+    return 'La mise à jour retire $patterns et ce qu’il modifiait.';
+  }
+
+  @override
+  String get outOfDateKeep => 'Garder ces valeurs';
+
+  @override
+  String get outOfDateKeepNote =>
+      'Les garder transforme les schémas en étiquettes.';
+
+  @override
+  String itemChanged(String name) {
+    return '$name modifié';
+  }
+
+  @override
+  String itemAdded(String name) {
+    return '$name ajouté';
+  }
+
+  @override
+  String itemsReset(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count objets rétablis aux valeurs du livre',
+      one: '1 objet rétabli aux valeurs du livre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookCheckButton => 'Comparer les objets au livre';
+
+  @override
+  String get bookCheckTitle => 'Objets différents du livre';
+
+  @override
+  String get bookCheckBody =>
+      'Cochez les objets à rétablir aux valeurs du livre. Ce que vous avez modifié exprès peut rester tel quel.';
+
+  @override
+  String get bookCheckNone => 'Chaque objet du livre correspond à son entrée.';
+
+  @override
+  String get bookCheckReset => 'Rétablir les objets cochés';
+
+  @override
+  String bookCheckBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count objets diffèrent du livre',
+      one: '1 objet diffère du livre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patternApplyHint =>
+      'Appliquez-le à un objet depuis l’onglet Équipement.';
+
+  @override
+  String get editingBaseStats =>
+      'Des schémas ajustent cet objet automatiquement. Vous modifiez ses valeurs de base ; « Maintenant » indique ce que chacune devient.';
+
+  @override
+  String get discardItemChanges =>
+      'Quitter sans conserver vos modifications de cet objet ?';
+
+  @override
+  String get close => 'Fermer';
+
+  @override
+  String nowValue(String value) {
+    return 'Maintenant $value';
+  }
+
+  @override
+  String get separateWithCommas => 'Séparez par des virgules';
+
+  @override
+  String patternLabelSuffix(String pattern) {
+    return '$pattern (étiquette seule)';
+  }
+
+  @override
+  String patternWouldApply(String changes) {
+    return 'Activé, il applique : $changes';
+  }
+
+  @override
+  String outOfDateKeepLost(String patterns) {
+    return '$patterns n’est plus dans vos données de jeu et reste sur l’objet comme simple qualité.';
+  }
+
+  @override
+  String bookItemRenamedHint(String name) {
+    return 'Objet du livre : $name, sous son propre nom.';
+  }
 }

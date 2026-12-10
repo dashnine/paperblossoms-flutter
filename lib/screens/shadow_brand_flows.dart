@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -20,36 +19,13 @@ import '../widgets/picker_page.dart';
 // lib/shadow_brand.dart; everything here is a dialog around one of them.
 // Every action that changes the character ends in a snackbar with Undo.
 
-String _fingerprint() => jsonEncode(character.toJson());
-
 /// A snackbar with an Undo that puts [snapshot] back — the state from just
-/// before the action [message] reports.
-///
-/// The snapshot replaces whole lists (titles, traits, advances...), so it is
-/// only safe to restore while the character is still exactly as the action
-/// left it. Any later change — an edit on another tab, another character
-/// being opened — closes the snackbar, and the Undo itself checks again.
+/// before the action [message] reports. The snapshot replaces whole lists
+/// (titles, traits, advances...), which is why [showUndo] retires the Undo
+/// as soon as the character changes again.
 void showUndoSnackBar(
-    BuildContext context, String message, BrandSnapshot snapshot) {
-  final messenger = ScaffoldMessenger.of(context);
-  final after = _fingerprint();
-  messenger.hideCurrentSnackBar();
-  final controller = messenger.showSnackBar(SnackBar(
-    content: Text(message),
-    action: SnackBarAction(
-      label: context.l10n.undo,
-      onPressed: () {
-        if (_fingerprint() == after) snapshot.restore(character);
-      },
-    ),
-  ));
-  void retire() {
-    if (_fingerprint() != after) controller.close();
-  }
-
-  character.addListener(retire);
-  controller.closed.whenComplete(() => character.removeListener(retire));
-}
+        BuildContext context, String message, BrandSnapshot snapshot) =>
+    showUndo(context, message, () => snapshot.restore(character));
 
 /// The free rank 1 inversion a new brand teaches; null if dismissed.
 Future<String?> chooseFreeInversion(BuildContext context) async {

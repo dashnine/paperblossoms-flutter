@@ -3020,4 +3020,309 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get removeConfirmBody =>
       'Du kannst das direkt danach rückgängig machen.';
+
+  @override
+  String get edit => 'Bearbeiten';
+
+  @override
+  String get done => 'Fertig';
+
+  @override
+  String get change => 'Ändern';
+
+  @override
+  String get editItemTitle => 'Gegenstand bearbeiten';
+
+  @override
+  String get itemNotesLabel => 'Notizen';
+
+  @override
+  String get itemNotesHint =>
+      'Eine Sonderregel, eine Entscheidung der SL, die Herkunft…';
+
+  @override
+  String get noQualities => 'Keine Eigenschaften';
+
+  @override
+  String get otherQualities => 'Weitere Eigenschaften';
+
+  @override
+  String get noneOption => '(keine)';
+
+  @override
+  String get sameAsWeapon => 'Wie die Waffe';
+
+  @override
+  String bookItemHint(String name) {
+    return 'Gegenstand aus dem Buch, angezeigt als „$name“. Du kannst ihm einen eigenen Namen geben; er bleibt mit seinem Bucheintrag verknüpft.';
+  }
+
+  @override
+  String get resetToBook => 'Auf Buchwerte zurücksetzen';
+
+  @override
+  String gripAlso(String qualities) {
+    return 'Dieser Griff zusätzlich: $qualities';
+  }
+
+  @override
+  String withPatterns(String value) {
+    return 'Mit Mustern: $value';
+  }
+
+  @override
+  String get patternsButton => 'Muster…';
+
+  @override
+  String get patternsSection => 'Muster';
+
+  @override
+  String patternsTitle(String name) {
+    return 'Muster: $name';
+  }
+
+  @override
+  String get noPatternsOnItem =>
+      'Kein Muster. Ein nach einem Muster gefertigter Gegenstand kann hergestellt, gekauft oder gefunden werden.';
+
+  @override
+  String get addPattern => 'Muster hinzufügen…';
+
+  @override
+  String get choosePattern => 'Muster wählen';
+
+  @override
+  String get patternKnown => 'Bekannt';
+
+  @override
+  String get patternAutoAdjust => 'Werte des Gegenstands automatisch anpassen';
+
+  @override
+  String get patternLabelOnly =>
+      'Nur Kennzeichnung: Es ändert die Werte dieses Gegenstands nicht';
+
+  @override
+  String get patternBuiltIn => 'Teil dieses Gegenstands';
+
+  @override
+  String get patternNoChange => 'Keine Änderung der Werte';
+
+  @override
+  String patternSituational(String reference) {
+    return 'Hat außerdem Effekte im Spiel: siehe $reference';
+  }
+
+  @override
+  String patternSecondNote(String ability) {
+    return 'Zwei Muster auf einem Gegenstand erfordern $ability.';
+  }
+
+  @override
+  String patternMadeFor(String kind) {
+    return 'Gedacht für $kind';
+  }
+
+  @override
+  String patternAddTitle(String pattern) {
+    return '$pattern hinzufügen?';
+  }
+
+  @override
+  String get patternAddAsLabel => 'Nur als Kennzeichnung hinzufügen';
+
+  @override
+  String warnNotMadeFor(String kind) {
+    return 'Es ist für $kind gedacht, nicht für diesen Gegenstand.';
+  }
+
+  @override
+  String get warnNotMadeForPlain =>
+      'Es ist nicht für diese Art von Gegenstand gedacht.';
+
+  @override
+  String get warnMoreThanTwo =>
+      'Die Regeln erlauben höchstens zwei Muster pro Gegenstand.';
+
+  @override
+  String get warnPartlyNotShown =>
+      'Ein Teil seiner Wirkung hat bei dieser Art von Gegenstand keinen Platz; wende ihn selbst an.';
+
+  @override
+  String get warnPartlyUnsupported =>
+      'Diese App-Version kann einen Teil dieses Musters nicht anwenden.';
+
+  @override
+  String get madeForBladed => 'Klingenwaffen';
+
+  @override
+  String get madeForBlunt => 'stumpfe Waffen';
+
+  @override
+  String get madeForPolearm => 'Stangenwaffen';
+
+  @override
+  String get madeForBow => 'Bögen';
+
+  @override
+  String get madeForWeapon => 'Waffen';
+
+  @override
+  String get madeForArmor => 'Rüstungen';
+
+  @override
+  String get madeForWeaponOrArmor => 'Waffen und Rüstungen';
+
+  @override
+  String get madeForBlastingPowder => 'Sprengpulver';
+
+  @override
+  String get madeForParchment => 'Pergament und Schriftrollen';
+
+  @override
+  String get madeForAnyItem => 'jeden Gegenstand';
+
+  @override
+  String changeGains(String quality) {
+    return 'erhält $quality';
+  }
+
+  @override
+  String changeLoses(String quality) {
+    return 'verliert $quality';
+  }
+
+  @override
+  String changeCancelled(String quality, String by) {
+    return '$quality aufgehoben durch $by';
+  }
+
+  @override
+  String changeNotShown(String change) {
+    return '$change (bei diesem Gegenstand nicht angezeigt)';
+  }
+
+  @override
+  String removedBy(String pattern) {
+    return 'Entfernt durch $pattern';
+  }
+
+  @override
+  String addedBy(String quality, String pattern) {
+    return '$quality (durch $pattern)';
+  }
+
+  @override
+  String get outOfDateTitle =>
+      'Diese Werte entsprechen nicht mehr dem, was die Muster jetzt ergeben';
+
+  @override
+  String get outOfDateBody =>
+      'Die Musterregeln haben sich geändert, oder ein Muster ist nicht mehr in deinen Spieldaten. Es wurde nichts geändert.';
+
+  @override
+  String get outOfDateUpdate => 'Werte aktualisieren';
+
+  @override
+  String outOfDateUpdateRemoves(String patterns) {
+    return 'Beim Aktualisieren werden $patterns und dessen Änderungen entfernt.';
+  }
+
+  @override
+  String get outOfDateKeep => 'Diese Werte behalten';
+
+  @override
+  String get outOfDateKeepNote =>
+      'Beim Behalten werden die Muster zu Kennzeichnungen.';
+
+  @override
+  String itemChanged(String name) {
+    return 'Geändert: $name';
+  }
+
+  @override
+  String itemAdded(String name) {
+    return 'Hinzugefügt: $name';
+  }
+
+  @override
+  String itemsReset(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gegenstände auf Buchwerte zurückgesetzt',
+      one: '1 Gegenstand auf Buchwerte zurückgesetzt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookCheckButton => 'Gegenstände mit dem Buch vergleichen';
+
+  @override
+  String get bookCheckTitle => 'Gegenstände, die vom Buch abweichen';
+
+  @override
+  String get bookCheckBody =>
+      'Hake die Gegenstände an, die auf ihre Buchwerte zurückgesetzt werden sollen. Absichtlich Geändertes kann so bleiben.';
+
+  @override
+  String get bookCheckNone =>
+      'Jeder Gegenstand aus dem Buch entspricht seinem Eintrag.';
+
+  @override
+  String get bookCheckReset => 'Angehakte zurücksetzen';
+
+  @override
+  String bookCheckBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gegenstände weichen vom Buch ab',
+      one: '1 Gegenstand weicht vom Buch ab',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patternApplyHint =>
+      'Über den Reiter Ausrüstung auf einen Gegenstand anwenden.';
+
+  @override
+  String get editingBaseStats =>
+      'Muster passen diesen Gegenstand automatisch an. Du bearbeitest seine Grundwerte; „Jetzt“ zeigt, was aus jedem wird.';
+
+  @override
+  String get discardItemChanges =>
+      'Verlassen, ohne die Änderungen an diesem Gegenstand zu behalten?';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String nowValue(String value) {
+    return 'Jetzt $value';
+  }
+
+  @override
+  String get separateWithCommas => 'Mit Kommas trennen';
+
+  @override
+  String patternLabelSuffix(String pattern) {
+    return '$pattern (nur Kennzeichnung)';
+  }
+
+  @override
+  String patternWouldApply(String changes) {
+    return 'Eingeschaltet bewirkt es: $changes';
+  }
+
+  @override
+  String outOfDateKeepLost(String patterns) {
+    return '$patterns ist nicht mehr in deinen Spieldaten und bleibt als einfache Eigenschaft am Gegenstand.';
+  }
+
+  @override
+  String bookItemRenamedHint(String name) {
+    return 'Gegenstand aus dem Buch: $name, unter eigenem Namen.';
+  }
 }

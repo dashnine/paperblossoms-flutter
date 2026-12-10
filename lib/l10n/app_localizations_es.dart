@@ -3011,4 +3011,308 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get removeConfirmBody => 'Podrás deshacerlo justo después.';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get done => 'Listo';
+
+  @override
+  String get change => 'Cambiar';
+
+  @override
+  String get editItemTitle => 'Editar objeto';
+
+  @override
+  String get itemNotesLabel => 'Notas';
+
+  @override
+  String get itemNotesHint =>
+      'Una regla especial, una decisión del DJ, su procedencia…';
+
+  @override
+  String get noQualities => 'Sin cualidades';
+
+  @override
+  String get otherQualities => 'Otras cualidades';
+
+  @override
+  String get noneOption => '(ninguna)';
+
+  @override
+  String get sameAsWeapon => 'Como el arma';
+
+  @override
+  String bookItemHint(String name) {
+    return 'Objeto del libro, mostrado como «$name». Puedes darle un nombre propio; sigue vinculado a su entrada del libro.';
+  }
+
+  @override
+  String get resetToBook => 'Restablecer los valores del libro';
+
+  @override
+  String gripAlso(String qualities) {
+    return 'Este agarre además: $qualities';
+  }
+
+  @override
+  String withPatterns(String value) {
+    return 'Con patrones: $value';
+  }
+
+  @override
+  String get patternsButton => 'Patrones…';
+
+  @override
+  String get patternsSection => 'Patrones';
+
+  @override
+  String patternsTitle(String name) {
+    return 'Patrones: $name';
+  }
+
+  @override
+  String get noPatternsOnItem =>
+      'Ningún patrón. Un objeto hecho con un patrón puede fabricarse, comprarse o encontrarse.';
+
+  @override
+  String get addPattern => 'Añadir patrón…';
+
+  @override
+  String get choosePattern => 'Elegir un patrón';
+
+  @override
+  String get patternKnown => 'Conocido';
+
+  @override
+  String get patternAutoAdjust =>
+      'Ajustar automáticamente los valores del objeto';
+
+  @override
+  String get patternLabelOnly =>
+      'Solo etiqueta: no cambia los valores de este objeto';
+
+  @override
+  String get patternBuiltIn => 'Forma parte de este objeto';
+
+  @override
+  String get patternNoChange => 'Sin cambios en los valores';
+
+  @override
+  String patternSituational(String reference) {
+    return 'También tiene efectos en juego: véase $reference';
+  }
+
+  @override
+  String patternSecondNote(String ability) {
+    return 'Dos patrones en un mismo objeto requieren $ability.';
+  }
+
+  @override
+  String patternMadeFor(String kind) {
+    return 'Pensado para $kind';
+  }
+
+  @override
+  String patternAddTitle(String pattern) {
+    return '¿Añadir $pattern?';
+  }
+
+  @override
+  String get patternAddAsLabel => 'Añadir solo como etiqueta';
+
+  @override
+  String warnNotMadeFor(String kind) {
+    return 'Está pensado para $kind, no para este objeto.';
+  }
+
+  @override
+  String get warnNotMadeForPlain => 'No está pensado para este tipo de objeto.';
+
+  @override
+  String get warnMoreThanTwo =>
+      'Las reglas se detienen en dos patrones por objeto.';
+
+  @override
+  String get warnPartlyNotShown =>
+      'Parte de su efecto no tiene sitio en este tipo de objeto; aplícalo tú mismo.';
+
+  @override
+  String get warnPartlyUnsupported =>
+      'Esta versión de la aplicación no puede aplicar parte de este patrón.';
+
+  @override
+  String get madeForBladed => 'armas de filo';
+
+  @override
+  String get madeForBlunt => 'armas contundentes';
+
+  @override
+  String get madeForPolearm => 'armas de asta';
+
+  @override
+  String get madeForBow => 'arcos';
+
+  @override
+  String get madeForWeapon => 'armas';
+
+  @override
+  String get madeForArmor => 'armaduras';
+
+  @override
+  String get madeForWeaponOrArmor => 'armas y armaduras';
+
+  @override
+  String get madeForBlastingPowder => 'pólvora explosiva';
+
+  @override
+  String get madeForParchment => 'pergaminos y rollos';
+
+  @override
+  String get madeForAnyItem => 'cualquier objeto';
+
+  @override
+  String changeGains(String quality) {
+    return 'gana $quality';
+  }
+
+  @override
+  String changeLoses(String quality) {
+    return 'pierde $quality';
+  }
+
+  @override
+  String changeCancelled(String quality, String by) {
+    return '$quality anulado por $by';
+  }
+
+  @override
+  String changeNotShown(String change) {
+    return '$change (no se muestra en este objeto)';
+  }
+
+  @override
+  String removedBy(String pattern) {
+    return 'Quitado por $pattern';
+  }
+
+  @override
+  String addedBy(String quality, String pattern) {
+    return '$quality (por $pattern)';
+  }
+
+  @override
+  String get outOfDateTitle =>
+      'Estos valores ya no son los que dan los patrones';
+
+  @override
+  String get outOfDateBody =>
+      'Las reglas de los patrones han cambiado, o un patrón ya no está en tus datos de juego. No se ha cambiado nada.';
+
+  @override
+  String get outOfDateUpdate => 'Actualizar los valores';
+
+  @override
+  String outOfDateUpdateRemoves(String patterns) {
+    return 'Al actualizar se quita $patterns y lo que cambiaba.';
+  }
+
+  @override
+  String get outOfDateKeep => 'Conservar estos valores';
+
+  @override
+  String get outOfDateKeepNote =>
+      'Al conservarlos, los patrones pasan a ser etiquetas.';
+
+  @override
+  String itemChanged(String name) {
+    return 'Cambiado: $name';
+  }
+
+  @override
+  String itemAdded(String name) {
+    return 'Añadido: $name';
+  }
+
+  @override
+  String itemsReset(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count objetos restablecidos a los valores del libro',
+      one: '1 objeto restablecido a los valores del libro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookCheckButton => 'Comparar los objetos con el libro';
+
+  @override
+  String get bookCheckTitle => 'Objetos que difieren del libro';
+
+  @override
+  String get bookCheckBody =>
+      'Marca los objetos que quieras restablecer a los valores del libro. Lo que cambiaste a propósito puede quedarse como está.';
+
+  @override
+  String get bookCheckNone => 'Cada objeto del libro coincide con su entrada.';
+
+  @override
+  String get bookCheckReset => 'Restablecer los marcados';
+
+  @override
+  String bookCheckBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count objetos difieren del libro',
+      one: '1 objeto difiere del libro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patternApplyHint =>
+      'Aplícalo a un objeto desde la pestaña Equipo.';
+
+  @override
+  String get editingBaseStats =>
+      'Hay patrones que ajustan este objeto automáticamente. Estás editando sus valores base; «Ahora» muestra en qué queda cada uno.';
+
+  @override
+  String get discardItemChanges =>
+      '¿Salir sin conservar los cambios de este objeto?';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String nowValue(String value) {
+    return 'Ahora $value';
+  }
+
+  @override
+  String get separateWithCommas => 'Sepáralas con comas';
+
+  @override
+  String patternLabelSuffix(String pattern) {
+    return '$pattern (solo etiqueta)';
+  }
+
+  @override
+  String patternWouldApply(String changes) {
+    return 'Activado, aplica: $changes';
+  }
+
+  @override
+  String outOfDateKeepLost(String patterns) {
+    return '$patterns ya no está en tus datos de juego y queda en el objeto como una cualidad más.';
+  }
+
+  @override
+  String bookItemRenamedHint(String name) {
+    return 'Objeto del libro: $name, con nombre propio.';
+  }
 }

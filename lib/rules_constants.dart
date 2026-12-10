@@ -44,7 +44,7 @@ const entryTypeRing = 'ring';
 // Technique categories every character may always learn from.
 const universalTechniqueCategories = {
   'Mahō',
-  'Item Patterns',
+  categoryItemPatterns,
   'Signature Scrolls',
 };
 
@@ -139,3 +139,33 @@ const familyRenames = {'Foreheshu': 'Fureheshu'};
 const itemTypeWeapon = 'Weapon';
 const itemTypeArmor = 'Armor';
 const itemTypePersonalEffect = 'Personal Effect';
+
+// Item patterns (Shadowlands p. 109 and later books). The technique category
+// every pattern is sold under, and how many one item takes before the app
+// warns (Ashidaka's Method, SL p. 89, and Tenacity of the Forge, FoV p. 77,
+// raise the usual one to two).
+const categoryItemPatterns = 'Item Patterns';
+const maxPatternsPerItem = 2;
+// The mastery abilities that allow the second: weapons (SL p. 89) and armor
+// (FoV p. 77). Shown beside an item's second pattern.
+const twoPatternAbilities = {
+  itemTypeWeapon: "Ashidaka's Method",
+  itemTypeArmor: 'Tenacity of the Forge',
+};
+// Catalog items that are already made in a pattern: the Kakita Swordsmith's
+// outfit katana is exactly a Katana with the Kakita Pattern (#63). The
+// pattern shows on the item as a label and is never applied a second time.
+const builtInItemPatterns = {
+  'Kakita Katana': ['Kakita Pattern'],
+};
+
+// Item qualities that cannot overlap (Core p. 241): an item that would gain
+// one while it has the other loses the other instead of gaining it.
+const opposedQualityPairs = [
+  ('Concealable', 'Cumbersome'),
+  ('Ceremonial', 'Mundane'),
+  ('Damaged', 'Durable'),
+  ('Resplendent', 'Subtle'),
+  ('Subtle', 'Wargear'),
+  ('Sacred', 'Unholy'),
+];

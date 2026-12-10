@@ -10,17 +10,21 @@ import '../game_data.dart';
 import '../game_data_models.dart';
 import '../hor_controller.dart';
 import '../item.dart';
+import '../item_group.dart';
 import '../l10n/l10n.dart';
 import '../locale_controllers.dart';
 import '../rules_constants.dart';
 import '../shadow_brand.dart';
 import '../screens/add_advance_page.dart';
+import '../screens/add_item_page.dart';
+import '../screens/book_check_page.dart';
 import '../screens/character_editor.dart';
 import '../screens/custom_legacies_page.dart';
 import '../screens/custom_legacy_page.dart';
 import '../screens/descriptions_editor.dart';
 import '../screens/encounter_editor_page.dart';
 import '../screens/homebrew_schools_page.dart';
+import '../screens/item_patterns_page.dart';
 import '../screens/npc_detail_page.dart';
 import '../screens/npc_library_page.dart';
 import '../screens/npc_quick_build_page.dart';
@@ -133,6 +137,48 @@ void _seedDemoCharacter() {
     Item.fromArmor(gameData.armorByName('Ashigaru Armor')!),
     Item.fromPersonalEffect(gameData.personalEffects.first),
   ];
+  // PATTERN=true previews item patterns (Shadowlands p. 109) on the
+  // Equipment tab (TAB=5): a known pattern worked out on the katana with
+  // notes, a weapon whose grips differ, blasting powder with a label-only
+  // pattern, a shuriken as an older build saved it (the book-check badge),
+  // and a tetsubō whose numbers its pattern no longer gives (the notice
+  // when it is opened).
+  if (const bool.fromEnvironment('PATTERN')) {
+    List<Item> book(String name) {
+      final weapon = gameData.weaponByName(name)!;
+      return [for (final grip in weapon.grips) Item.fromWeapon(weapon, grip)];
+    }
+
+    const worked = PatternMode.workedOut;
+    character.techniques.add('Kakita Pattern');
+    final oldShuriken = book('Shuriken');
+    oldShuriken.firstWhere((row) => row.grip.contains('thrown'))
+      ..skill = 'Melee'
+      ..rangeMin = 0
+      ..rangeMax = 0;
+    character.equipment = [
+      ...patternedRows([
+        for (final row in book('Katana'))
+          row..description = 'My grandfather carried it on the Wall.',
+      ], const [
+        OwnedPattern('Kakita Pattern', worked)
+      ]),
+      ...patternedRows(
+          book('Nagamaki'), const [OwnedPattern('Yasunori Steel', worked)]),
+      ...oldShuriken,
+      for (final row in patternedRows(book('Tetsubō'),
+          const [OwnedPattern('Ghostlands Yodhaniya Pattern', worked)]))
+        row..damage = row.damage + 3,
+      Item.fromArmor(gameData.armorByName('Ashigaru Armor')!),
+      ...patternedRows([
+        Item.fromPersonalEffect(
+            gameData.personalEffectByName('Blasting Powder (1 Charge)')!)
+      ], const [
+        OwnedPattern('Burning Water Pattern', PatternMode.label)
+      ]),
+      Item.fromPersonalEffect(gameData.personalEffects.first),
+    ];
+  }
   // Sample item descriptions (normally loaded from user_descriptions.json),
   // for previewing description display on the Equipment tab and PDF.
   gameData.descriptions.addAll(const [
@@ -401,6 +447,22 @@ class _PreviewApp extends StatelessWidget {
         initialOption: option.isEmpty ? null : option,
         initialGroup: group.isEmpty ? null : group,
       );
+    }
+    // ITEM_PAGE (edit | patterns | check, with PATTERN=true) opens an item
+    // page directly on the ITEM-th owned item (default the first) — the
+    // buttons that lead there can't be clicked on this machine.
+    const itemPage = String.fromEnvironment('ITEM_PAGE');
+    if (itemPage.isNotEmpty) {
+      final groups = ItemGroup.of(character.equipment);
+      final group = groups[const int.fromEnvironment('ITEM')];
+      return switch (itemPage) {
+        'patterns' => ItemPatternsPage(group: group),
+        'check' => BookCheckPage(differing: [
+            for (final g in groups)
+              if (g.differsFromBook) g
+          ]),
+        _ => AddItemPage(editing: group),
+      };
     }
     return const CharacterEditor(initialTab: int.fromEnvironment('TAB'));
   }

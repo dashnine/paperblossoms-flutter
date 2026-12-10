@@ -1,5 +1,46 @@
 import 'game_data_models.dart';
+import 'item_profile.dart';
 import 'rules_constants.dart';
+
+/// What a patterned item was before its patterns, and which of them the app
+/// worked out ([applied]); see lib/item_patterns.dart. Keys this build does
+/// not know are kept and written back.
+class PatternBase {
+  final ItemProfile profile;
+  final List<String> applied;
+  final Map<String, dynamic> extra;
+
+  PatternBase({
+    required this.profile,
+    required List<String> applied,
+    this.extra = const {},
+  }) : applied = List.unmodifiable(applied);
+
+  /// Null when [json] is not a complete base: the item's patterns are then
+  /// labels, and no missing number is guessed.
+  static PatternBase? tryFromJson(Object? json) {
+    final profile = ItemProfile.tryFromJson(json);
+    if (profile == null || json is! Map) return null;
+    final applied = json['applied'];
+    if (applied is! List ||
+        applied.isEmpty ||
+        applied.any((name) => name is! String)) {
+      return null;
+    }
+    final known = {...profile.toJson().keys, 'applied'};
+    return PatternBase(
+      profile: profile,
+      applied: List<String>.from(applied),
+      extra: {
+        for (final entry in json.entries)
+          if (!known.contains(entry.key)) '${entry.key}': entry.value,
+      },
+    );
+  }
+
+  Map<String, dynamic> toJson() =>
+      {...profile.toJson(), 'applied': applied, ...extra};
+}
 
 /// An item instance carried by a character. Stored denormalized (like the
 /// original app's 19-column equipment rows) so customized and homebrew items
@@ -27,6 +68,23 @@ class Item {
   int physicalResistance;
   int supernaturalResistance;
 
+  /// The book item this one was made from, when it has since been given a
+  /// name of its own ("Grandfather's Sword", from a Katana); '' when it
+  /// still has the book's name or was made up. What the book says about an
+  /// item (its description, its numbers for a reset, what patterns are made
+  /// for it) is looked up by [bookName], so naming a sword does not cut it
+  /// off from its book entry.
+  String origin;
+
+  /// Set while the app works out at least one of the item's patterns; the
+  /// pattern names themselves sit in [qualities], as the original app kept
+  /// them.
+  PatternBase? patternBase;
+
+  /// Save-file keys this build does not know, written back untouched so an
+  /// item saved by a newer build survives a round trip through this one.
+  Map<String, dynamic> extra;
+
   Item({
     required this.type,
     required this.name,
@@ -47,7 +105,42 @@ class Item {
     this.deadliness = 0,
     this.physicalResistance = 0,
     this.supernaturalResistance = 0,
+    this.origin = '',
+    this.patternBase,
+    this.extra = const {},
   });
+
+  /// The name to look this item up under in the book.
+  String get bookName => origin.isEmpty ? name : origin;
+
+  /// An independent copy: lists and the pattern base are not shared.
+  Item copy() => Item.fromJson(toJson());
+
+  int stat(ItemStat stat) => switch (stat) {
+        ItemStat.rangeMin => rangeMin,
+        ItemStat.rangeMax => rangeMax,
+        ItemStat.damage => damage,
+        ItemStat.deadliness => deadliness,
+        ItemStat.physicalResistance => physicalResistance,
+        ItemStat.supernaturalResistance => supernaturalResistance,
+      };
+
+  void setStat(ItemStat stat, int value) {
+    switch (stat) {
+      case ItemStat.rangeMin:
+        rangeMin = value;
+      case ItemStat.rangeMax:
+        rangeMax = value;
+      case ItemStat.damage:
+        damage = value;
+      case ItemStat.deadliness:
+        deadliness = value;
+      case ItemStat.physicalResistance:
+        physicalResistance = value;
+      case ItemStat.supernaturalResistance:
+        supernaturalResistance = value;
+    }
+  }
 
   bool get isWeapon => type == itemTypeWeapon;
   bool get isArmor => type == itemTypeArmor;
@@ -78,18 +171,27 @@ class Item {
     var deadliness = weapon.deadliness;
     var rangeMin = weapon.rangeMin;
     var rangeMax = weapon.rangeMax;
-    final qualities = List.of(weapon.qualities);
+    var skill = weapon.skill;
+    var qualities = List.of(weapon.qualities);
     for (final effect in grip.effects) {
-      final value = effect.value is int ? effect.value as int : 0;
+      final value = effect.value;
       switch (effect.attribute) {
-        case 'damage':
+        case 'damage' when value is int:
           damage += value;
-        case 'deadliness':
+        case 'deadliness' when value is int:
           deadliness += value;
-        case 'range':
+        // A grip's range is printed whole ("Range 1-3" for a thrown
+        // shuriken), so it replaces the weapon's; a bare number widens it.
+        case 'range' when value is Map:
+          rangeMin = value['min'] ?? rangeMin;
+          rangeMax = value['max'] ?? rangeMax;
+        case 'range' when value is int:
           rangeMax += value;
-        case 'quality':
-          if (effect.value is String) qualities.add(effect.value as String);
+        // A thrown grip is a Ranged attack with a Melee weapon.
+        case 'skill' when value is String:
+          skill = value;
+        case 'quality' when value is String:
+          qualities = withQualities(qualities, [value]);
       }
     }
     return Item(
@@ -102,7 +204,7 @@ class Item {
       rarity: weapon.rarity,
       qualities: qualities,
       category: weapon.category,
-      skill: weapon.skill,
+      skill: skill,
       grip: grip.name,
       rangeMin: rangeMin,
       rangeMax: rangeMax,
@@ -142,6 +244,7 @@ class Item {
         price: effect.price.value,
         unit: effect.price.unit,
         rarity: effect.rarity,
+        qualities: List.of(effect.qualities),
       );
 
   Item.fromJson(Map<String, dynamic> json)
@@ -163,7 +266,20 @@ class Item {
         damage = json['damage'] ?? 0,
         deadliness = json['deadliness'] ?? 0,
         physicalResistance = json['physical_resistance'] ?? 0,
-        supernaturalResistance = json['supernatural_resistance'] ?? 0;
+        supernaturalResistance = json['supernatural_resistance'] ?? 0,
+        origin = json['book_name'] is String ? json['book_name'] : '',
+        patternBase = PatternBase.tryFromJson(json['pattern_base']),
+        extra = {
+          for (final entry in json.entries)
+            if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+        };
+
+  static const _knownKeys = {
+    'type', 'name', 'description', 'short_desc', 'book', 'page', 'price',
+    'unit', 'rarity', 'qualities', 'category', 'skill', 'grip', 'range_min',
+    'range_max', 'damage', 'deadliness', 'physical_resistance',
+    'supernatural_resistance', 'book_name', 'pattern_base', //
+  };
 
   Map<String, dynamic> toJson() => {
         'type': type,
@@ -185,5 +301,10 @@ class Item {
         'deadliness': deadliness,
         'physical_resistance': physicalResistance,
         'supernatural_resistance': supernaturalResistance,
+        // All omitted on an ordinary item, so its save is unchanged. An
+        // older build ignores them: it reads only the keys above.
+        if (origin.isNotEmpty && origin != name) 'book_name': origin,
+        if (patternBase != null) 'pattern_base': patternBase!.toJson(),
+        ...extra,
       };
 }

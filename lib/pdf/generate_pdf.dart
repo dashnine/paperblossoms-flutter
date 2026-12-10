@@ -9,7 +9,6 @@ import '../data_l10n.dart';
 import '../derived_stats.dart';
 import '../game_data.dart';
 import 'generate_pdf_structured.dart';
-import '../item.dart';
 import '../l10n/app_localizations.dart';
 import 'pdf_common.dart';
 import '../rules_constants.dart';
@@ -257,69 +256,7 @@ Future<Uint8List> buildMinimalistSheet({
         ),
 
       // ---- Equipment ----
-      if (c.equipment.any((item) => item.isWeapon))
-        header(l10n.weaponsSection),
-      if (c.equipment.any((item) => item.isWeapon))
-        sheetTable(
-          [
-            l10n.colName,
-            l10n.colCategory,
-            l10n.colSkill,
-            l10n.colGrip,
-            l10n.colRange,
-            l10n.colDamage,
-            l10n.colDeadliness,
-            l10n.colQualities
-          ],
-          [
-            for (final group in Item.gripGroups(
-                c.equipment.where((item) => item.isWeapon)))
-              for (var i = 0; i < group.length; i++)
-                [
-                  i == 0 ? trData(group.first.name) : '',
-                  i == 0 ? trData(group.first.category) : '',
-                  i == 0 ? trData(group.first.skill) : '',
-                  trData(group[i].grip),
-                  '${group[i].rangeMin}-${group[i].rangeMax}',
-                  '${group[i].damage}',
-                  '${group[i].deadliness}',
-                  i == 0 ? group.first.qualities.map(trData).join(', ') : '',
-                ]
-          ],
-        ),
-      ...itemDescriptions(c.equipment.where((item) => item.isWeapon)),
-      if (c.equipment.any((item) => item.isArmor)) header(l10n.armorSection),
-      if (c.equipment.any((item) => item.isArmor))
-        sheetTable(
-          [
-            l10n.colName,
-            l10n.colPhysical,
-            l10n.colSupernatural,
-            l10n.colQualities
-          ],
-          [
-            for (final item in c.equipment)
-              if (item.isArmor)
-                [
-                  trData(item.name),
-                  '${item.physicalResistance}',
-                  '${item.supernaturalResistance}',
-                  item.qualities.map(trData).join(', '),
-                ]
-          ],
-        ),
-      ...itemDescriptions(c.equipment.where((item) => item.isArmor)),
-      if (c.equipment.any((item) => !item.isWeapon && !item.isArmor))
-        header(l10n.personalEffectsSection),
-      if (c.equipment.any((item) => !item.isWeapon && !item.isArmor))
-        pw.Text(
-            [
-              for (final item in c.equipment)
-                if (!item.isWeapon && !item.isArmor) trData(item.name)
-            ].join(', '),
-            style: const pw.TextStyle(fontSize: 9)),
-      ...itemDescriptions(
-          c.equipment.where((item) => !item.isWeapon && !item.isArmor)),
+      ...equipmentBlocks(c, l10n, header),
 
       // ---- Story ----
       if (c.ninjo.isNotEmpty) header(l10n.ninjoHeader),

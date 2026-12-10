@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paperblossoms/advance.dart';
 import 'package:paperblossoms/character.dart';
 import 'package:paperblossoms/item.dart';
+import 'package:paperblossoms/item_profile.dart';
 import 'package:paperblossoms/rules_constants.dart';
 
 void main() {
@@ -145,5 +146,44 @@ void main() {
     expect(advance.onTitleTrack, isTrue);
     expect(advance.track, trackTitle);
     expect(advance.cost, 3);
+  });
+
+  test('an item made in a pattern round-trips; an ordinary one saves as it '
+      'always did', () {
+    final plain = Item(
+        type: itemTypeWeapon,
+        name: 'Katana',
+        grip: '1-hand',
+        damage: 4,
+        deadliness: 5,
+        rarity: 7,
+        qualities: ['Ceremonial', 'Razor-edged']);
+    expect(plain.toJson().keys, isNot(contains('pattern_base')));
+    expect(plain.toJson().length, 19, reason: 'the 19 keys of every save');
+
+    final patterned = Item.fromJson(plain.toJson())
+      ..deadliness = 6
+      ..rarity = 11
+      ..qualities = ['Ceremonial', 'Razor-edged', 'Kakita Pattern']
+      ..patternBase = PatternBase(
+          profile: ItemProfile(
+            stats: {ItemStat.damage: 4, ItemStat.deadliness: 5},
+            qualities: ['Ceremonial', 'Razor-edged'],
+            rarity: 7,
+          ),
+          applied: ['Kakita Pattern']);
+    final character = Character()..equipment = [plain, patterned];
+    final saved = jsonDecode(jsonEncode(character.toJson()));
+    final loaded = Character()..loadFromJson(saved);
+    expect(jsonDecode(jsonEncode(loaded.toJson())), saved);
+    expect(loaded.equipment.first.patternBase, isNull);
+    expect(loaded.equipment.last.patternBase!.applied, ['Kakita Pattern']);
+    expect(loaded.equipment.last.patternBase!.profile[ItemStat.deadliness], 5);
+
+    // An older build reads the same file: the numbers and the pattern's
+    // name are in the keys it has always had.
+    final older = saved['equipment'][1] as Map;
+    expect(older['deadliness'], 6);
+    expect(older['qualities'], contains('Kakita Pattern'));
   });
 }

@@ -286,6 +286,14 @@ List<String> knownTechniques(Character c) => [
         if (advance.isTechnique) advance.name,
     ];
 
+/// The item patterns the character has learned, each once (Shadowlands
+/// p. 109): the ones they can craft with. Anyone may own an item made in a
+/// pattern they do not know.
+List<String> knownPatterns(Character c) => {
+      for (final name in knownTechniques(c))
+        if (gameData.itemPatternByName(name) != null) name,
+    }.toList();
+
 // ---- XP costs (addadvancedialog.cpp on_advchooser_combobox_...) ----
 
 int skillAdvanceCost(int currentRank) => (currentRank + 1) * 2;

@@ -8,6 +8,7 @@ import 'package:paperblossoms/character.dart';
 import 'package:paperblossoms/game_data.dart';
 import 'package:paperblossoms/game_data_models.dart' as gm;
 import 'package:paperblossoms/item.dart';
+import 'package:paperblossoms/item_group.dart';
 import 'package:paperblossoms/l10n/app_localizations.dart';
 import 'package:paperblossoms/pdf/generate_pdf.dart';
 import 'package:paperblossoms/pdf/pdf_common.dart';
@@ -310,5 +311,69 @@ void main() {
     // Identical toggles minus the portrait must match the explicit opt-out.
     final noPortrait = await buildCharacterSheetPdf(showPortrait: false);
     expect(bytes.length, noPortrait.length);
+  });
+
+  group('patterned equipment', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    List<Item> katana() {
+      final weapon = gameData.weaponByName('Katana')!;
+      return [for (final grip in weapon.grips) Item.fromWeapon(weapon, grip)];
+    }
+
+    List<Item> made(String pattern, {String notes = ''}) => patternedRows(
+        [for (final row in katana()) row..description = notes],
+        [OwnedPattern(pattern, PatternMode.workedOut)]);
+
+    test('both sheets render it, and it changes them', () async {
+      for (final style in SheetStyle.values) {
+        character.equipment = katana();
+        final plain = await buildCharacterSheetPdf(style: style);
+        character.equipment = [
+          ...made('Kakita Pattern', notes: 'Carried on the Wall.'),
+          ...patternedRows([
+            Item.fromPersonalEffect(
+                gameData.personalEffectByName('Blasting Powder (1 Charge)')!)
+          ], const [
+            OwnedPattern('Burning Water Pattern', PatternMode.label)
+          ]),
+        ];
+        final patterned = await buildCharacterSheetPdf(style: style);
+        expect(utf8.decode(patterned.sublist(0, 5), allowMalformed: true),
+            '%PDF-');
+        expect(patterned, isNot(equals(plain)), reason: style.name);
+      }
+    });
+
+    test('two katanas with different patterns and notes both get their '
+        'paragraphs; two that read the same share one', () {
+      final different = ItemGroup.of([
+        ...made('Kakita Pattern', notes: 'Hers.'),
+        ...made('Kenzō Blade', notes: 'His.'),
+      ]);
+      // Each: its notes, then its pattern.
+      expect(itemParagraphs(different, character, l10n), hasLength(4));
+
+      final same = ItemGroup.of(
+          [...made('Kakita Pattern'), ...made('Kakita Pattern')]);
+      expect(itemParagraphs(same, character, l10n), hasLength(1));
+    });
+
+    test('a pattern with nothing to say prints nothing; one that does '
+        'things in play points at the book', () {
+      final label = ItemGroup.of(patternedRows(katana(),
+          const [OwnedPattern('Kakita Pattern', PatternMode.label)]));
+      expect(itemParagraphs(label, character, l10n), isEmpty);
+      final inPlay = ItemGroup.of(patternedRows(katana(),
+          const [OwnedPattern('Agasha Pattern', PatternMode.label)]));
+      expect(itemParagraphs(inPlay, character, l10n), hasLength(1));
+    });
+
+    test('the built-in pattern of the book Kakita Katana is not repeated '
+        'as a change', () {
+      final weapon = gameData.weaponByName('Kakita Katana')!;
+      final group = ItemGroup.of(
+          [for (final grip in weapon.grips) Item.fromWeapon(weapon, grip)]);
+      expect(itemParagraphs(group, character, l10n), isEmpty);
+    });
   });
 }

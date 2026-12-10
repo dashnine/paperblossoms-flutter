@@ -1260,8 +1260,8 @@ Deliberately not added:
 - The optional rule "Claimed by the Nothing" (p. 107) and the temporary
   brand a Kagenari Master can bestow (p. 142): the latter is recorded with
   the Shadow brand section's Add button and removed when it fades.
-- Applying an item pattern's stat changes to an item (Woodwasp included):
-  not supported for any of the 19 patterns.
+- Applying an item pattern's stat changes to an item was not part of this
+  work; it was added afterwards for every pattern (#86).
 
 ## 85. Hand of Secrets quirks and rulings (as built)
 
@@ -1334,3 +1334,139 @@ Rulings the app adopts where the book leaves room:
 9. A ningyo's Question 1 defaults to the Unicorn (p. 91) but may be any
    clan; Glory 25 and 10 zeni come from the peasant family whatever the
    clan.
+
+## 86. Item patterns applied to items, item editing, and catalog fixes (beyond upstream)
+
+Upstream lets a character learn an item pattern and lets the Add Item
+dialog put the pattern's *name* among an item's qualities; the numbers were
+the player's to edit. Here a pattern is a property of an owned item that
+changes its profile, shows on the Equipment tab and both sheets, and comes
+off again exactly. Rules read from Shadowlands pp. 29 and 109, Path of
+Waves pp. 116-117, Celestial Realms p. 105, Fields of Victory pp. 93-94,
+Hand of Secrets p. 99, and Core p. 241 (item qualities).
+
+**Data added to `item_patterns.json` (app-side keys; upstream has name,
+cost and rarity only):**
+
+- `applies_to`: what the book makes the pattern for. A `kind` (`bladed`,
+  `blunt`, `polearm`, `bow`, `weapon`, `armor`, `weapon_or_armor`,
+  `blasting_powder`, `parchment`, `any`; a homebrew pattern may give a
+  free-text `label` instead) plus a matcher.
+- `effects`: a list of `{when, add | gain | lose (+ never) | price}`.
+  `add` takes any item number (`damage`, `deadliness`, `range_min`,
+  `range_max`, `physical_resistance`, `supernatural_resistance`); `price`
+  is `{"multiply": 0.5, "round": "up"}`.
+- The matcher, shared by `applies_to` and `when`: `types`, `except`, `has`,
+  `lacks` and number ranges (`{"physical_resistance": {"max": 2}}`) must
+  all hold; `categories`, `items` and `has_any` are alternatives.
+- `rarity_min` (Ichirō: 1) and `situational` (the pattern also does things
+  in play that no profile shows; the item then points at the book).
+- A pattern without these keys (an older homebrew pack) still works: it
+  labels the item and moves its rarity. A key or effect this build does not
+  know is skipped and reported on the item, never fatal.
+- "Bladed" has no tag in the weapon data, so it is spelled out: Swords,
+  anything Razor-edged, the axes and bladed polearms by name, except the
+  Bokken, Kabutowari and Tekkan. It is advice only (see ruling 5).
+- New pattern: **Pit-Forged Obsidian** (Shadowlands p. 29; 4 XP, rarity +4;
+  +1 damage, +1 deadliness, Unholy). The Tainted prerequisite is rules
+  text, not enforced.
+
+**Save file:** a pattern's name goes in the item's `qualities`, as upstream
+wrote it, so an older build shows and keeps it. One new item key,
+`pattern_base` (the pre-pattern profile plus `applied`, the patterns the
+app worked out), written only while a pattern is worked out. A second,
+`book_name`, holds the book item an owned item was made from once it has a
+name of its own ("Grandfather's Sword", from a Katana), so its book
+description, "Reset to book values", the book check and what patterns are
+made for it still find its entry; it is written only for such an item. An
+ordinary item saves exactly as before; `saveFileVersion` is unchanged. An
+item also keeps and writes back any key it does not know.
+
+Checked against the real code of v1.0.0 and of the last commit before this
+work: both open a save carrying these keys, show its Equipment and
+Techniques tabs and print its sheet. They read only the 19 item keys they
+know, so re-saving there drops the two new ones and nothing else: the
+pattern comes back as a label and the renamed item as a made-up one, both
+with their stats intact.
+
+**Rulings where the books are silent:**
+
+1. A pattern on an item either auto-adjusts its stats or is a label (the
+   name is on the item, the stats are the player's). The "Auto-adjust item
+   stats" switch moves between the two and never folds anything into the
+   item: off, the item reads its own stats again (an Ichirō wakizashi is
+   Ceremonial and full price once more); on, the pattern is applied to
+   them. A save that passed through an older build keeps the names but not
+   the pre-pattern stats, so its patterns come back as labels whose effect
+   is already in the stats. Switching such a label on for a book item looks
+   for the book entry, made in some of the patterns still labels, that
+   explains the stats exactly, and takes it as the base, so the pattern is
+   counted once and can be taken off again. Where no such base exists (a
+   made-up item, a renamed one whose `book_name` an older build dropped, a
+   hand-changed stat) the pattern is applied to the stats as they are, and
+   the label's card says beforehand what that does. A
+   quality that is the only mark a pattern leaves (Sacred on a personal
+   effect with no listed rarity) is taken to be the item's own.
+2. Two patterns never depend on the order they were added: every condition
+   reads the item before any pattern; removals come first; each gain is
+   judged against that same item (banned, already present, or opposed by a
+   quality present → not gained, and an opposed quality is removed instead,
+   Core p. 241; two gains that oppose each other → neither); numbers are
+   summed, then floored once.
+3. Every number floors at 0. A rarity of 0 means "not listed" and stays 0.
+4. Saved numbers are never changed silently. If a pattern's data changes or
+   disappears, the item is flagged when opened and the player chooses
+   "Update the numbers" or "Keep these numbers" (which makes the patterns
+   labels).
+5. Warn, never block: every pattern is offered for every item. One made
+   for something else, a third pattern on one item, or a change the item
+   has no number for each get a single confirmation that says why.
+6. The Ichirō pattern halves the price in its listed unit, rounding up.
+7. The outfit `Kakita Katana` (#63) carries the Kakita Pattern built in:
+   by being that book item, under any name. Under a name of its own the
+   pattern is also written onto the item as a label, which a build that
+   drops `book_name` still shows.
+8. A homebrew pattern with a stock name replaces the stock one, as homebrew
+   schools do (it was appended beside it before).
+
+**Not automated:** effects in play (Agasha's supernatural damage, Akodo's
+army discipline, Woodwasp's resistance ignore, …); blasting powder's
+damage, which is an explosion rule on a personal effect with no damage
+number (so Burning Water and Screaming Fire change label and rarity only);
+who may craft a pattern; the Woodgrove Bowyer's rarity waiver; NPC favored
+weapons, which are free-text lines.
+
+**Item editing (new):** an owned item can be edited (the port could only
+add and remove). Qualities are chips plus a free-text box; a Notes field
+writes the item's existing `description` key and shows above the book
+description; custom weapons can have a category and skill.
+
+**Catalog bugs fixed app-side:**
+
+- Personal effects dropped their qualities: 35 `personal_effects.json`
+  entries carry them (Blasting Powder, Folding Fan, Mempō, …) and the model
+  never read the key.
+- Grip effects on `range` and `skill` were ignored: Shuriken, Kuwa,
+  Bisentō, Charging Lance, Kusari-Gama, Fire Lance (Polearm), Chair and
+  Sake Bottle & Cups now get the range and skill their grip prints.
+- The Add Item page wrote one quality list to every grip, and the wizard
+  overwrote grip qualities (#66) with the weapon's base list. A grip's own
+  qualities and skill are now kept and shown on its row.
+- Items already on a saved character are not changed on load. The
+  Equipment tab's "Check items against the book" lists the ones a reset
+  would change and resets only those the player ticks.
+
+**Adding a pattern from a new book — checklist:**
+
+1. `item_patterns.json`: the row, with `applies_to` and `effects` (an
+   empty list if it changes no number) and `situational` if it does things
+   in play. `test/item_pattern_data_test.dart` fails without them.
+2. The same test's per-book list.
+3. Its name in `assets/i18n/data_{fr,de,es}.json`.
+4. Its description in the book's `docs/*_descriptions.json` and
+   `docs/user_descriptions.json`.
+5. A new `kind` needs an enum value in `PatternKind` and its label in the
+   four ARB files; a new kind of effect needs a `PatternEffect` subclass.
+   The compiler points at every switch that must handle either.
+6. A renamed pattern: alias the old name at lookup, as `familyRenames`
+   does; never rewrite saves.

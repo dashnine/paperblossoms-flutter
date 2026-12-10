@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import 'character.dart';
 import 'l10n/l10n.dart';
 import 'layout.dart';
 
@@ -154,4 +155,34 @@ Future<bool?> confirmWithCheckbox(
     ),
   );
   return confirmed == true ? checked : null;
+}
+
+/// A snackbar with an Undo that calls [restore] to put back the state from
+/// just before the action [message] reports. The one Undo every editor tab
+/// uses.
+///
+/// [restore] is only safe while the character is still exactly as the
+/// action left it, so any later change (an edit on another tab, another
+/// character being opened) closes the snackbar, and the Undo itself checks
+/// again.
+void showUndo(BuildContext context, String message, VoidCallback restore) {
+  String fingerprint() => jsonEncode(character.toJson());
+  final messenger = ScaffoldMessenger.of(context);
+  final after = fingerprint();
+  messenger.hideCurrentSnackBar();
+  final controller = messenger.showSnackBar(SnackBar(
+    content: Text(message),
+    action: SnackBarAction(
+      label: context.l10n.undo,
+      onPressed: () {
+        if (fingerprint() == after) restore();
+      },
+    ),
+  ));
+  void retire() {
+    if (fingerprint() != after) controller.close();
+  }
+
+  character.addListener(retire);
+  controller.closed.whenComplete(() => character.removeListener(retire));
 }

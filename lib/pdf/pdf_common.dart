@@ -8,7 +8,8 @@ import '../character.dart';
 import '../data_l10n.dart';
 import '../derived_stats.dart';
 import '../game_data.dart';
-import '../item.dart';
+import '../item_group.dart';
+import '../item_pattern_text.dart';
 import '../l10n/app_localizations.dart';
 import '../rules_constants.dart';
 import '../shadow_brand.dart';
@@ -81,33 +82,157 @@ String longDescFor(String name) {
   return full.isNotEmpty ? full : gameData.shortDescFor(name);
 }
 
-// Item description: a per-item override wins, then the user descriptions.
-String itemDescFor(Item item) =>
-    item.description.isNotEmpty ? item.description : longDescFor(item.name);
-
-// Compact "Name — description" paragraphs under an equipment table, one
-// per described item (deduped by name; empty when none are described).
-List<pw.Widget> itemDescriptions(Iterable<Item> items) {
+// "Title — text" paragraphs under an equipment table: for each owned
+// item its notes and book description, then one per pattern it is made in
+// (what the pattern changed, where the book says what it does in play, and
+// its description unless the character knows the pattern, which then prints
+// under Techniques). Keyed by item, so two katanas with different patterns
+// or notes both print; only paragraphs that read exactly the same merge.
+List<pw.Widget> itemParagraphs(
+    Iterable<ItemGroup> groups, Character c, AppLocalizations l10n) {
+  final known = knownPatterns(c).toSet();
   final seen = <String>{};
   final blocks = <pw.Widget>[];
-  for (final item in items) {
-    if (!seen.add(item.name)) continue;
-    final desc = itemDescFor(item);
-    if (desc.isEmpty) continue;
+  void add(String title, Iterable<String> parts) {
+    final text = parts.where((part) => part.isNotEmpty).join(' ');
+    if (text.isEmpty || !seen.add('$title\n$text')) return;
     blocks.add(pw.Padding(
       padding: const pw.EdgeInsets.only(top: 3),
       child: pw.RichText(
         text: pw.TextSpan(children: [
           pw.TextSpan(
-              text: '${trData(item.name)} — ',
+              text: '$title — ',
               style:
                   pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold)),
-          pw.TextSpan(text: desc, style: const pw.TextStyle(fontSize: 8.5)),
+          pw.TextSpan(text: text, style: const pw.TextStyle(fontSize: 8.5)),
         ]),
       ),
     ));
   }
+
+  for (final group in groups) {
+    final name = trData(group.name);
+    add(name, [group.first.description, group.bookText()]);
+    for (final pattern in group.patterns) {
+      final data = pattern.data;
+      if (data == null) continue;
+      // A pattern the character knows prints its description under
+      // Techniques; here it only points at the book.
+      final rules = known.contains(pattern.name)
+          ? situationalPointer(l10n, data)
+          : patternRulesText(l10n, pattern);
+      add('$name — ${trData(pattern.name)}', [
+        if (pattern.isWorkedOut) '${patternEffectOn(l10n, group, pattern)}.',
+        if (rules.isNotEmpty && !rules.endsWith('.')) '$rules.' else rules,
+      ]);
+    }
+  }
   return blocks;
+}
+
+// The equipment part of a sheet, the same on both styles but for [header]:
+// weapons with a row per grip, armor, then personal effects as a list.
+// A pattern prints on its own line under the item's name (the Kakita
+// Katana's own is not repeated); a grip prints the qualities and skill only
+// it has.
+List<pw.Widget> equipmentBlocks(Character c, AppLocalizations l10n,
+    pw.Widget Function(String) header) {
+  final groups = ItemGroup.of(c.equipment);
+  final weapons = [for (final g in groups) if (g.first.isWeapon) g];
+  final armor = [for (final g in groups) if (g.first.isArmor) g];
+  final other = [
+    for (final g in groups)
+      if (!g.first.isWeapon && !g.first.isArmor) g
+  ];
+  // A label says it is one, as on the Equipment tab: the stats beside it
+  // are not the pattern's.
+  List<String> ownPatterns(ItemGroup group) => [
+        for (final pattern in group.patterns)
+          if (pattern.mode == PatternMode.label)
+            l10n.patternLabelSuffix(trData(pattern.name))
+          else if (pattern.mode != PatternMode.builtIn)
+            trData(pattern.name)
+      ];
+  // An item with a name of its own also prints what it is in the book.
+  String nameCell(ItemGroup group) => [
+        trData(group.name),
+        if (group.isRenamed) '(${trData(group.bookName)})',
+        ...ownPatterns(group),
+      ].join('\n');
+  String qualities(Iterable<String> list) => list.map(trData).join(', ');
+  // A personal effect with qualities or a pattern carries them after a
+  // colon; the list then needs semicolons to stay readable.
+  final effects = [
+    for (final group in other)
+      [
+        group.isRenamed
+            ? '${trData(group.name)} (${trData(group.bookName)})'
+            : trData(group.name),
+        qualities([...group.sharedQualities, ...ownPatterns(group)]),
+      ].where((part) => part.isNotEmpty).join(': ')
+  ];
+  final detailed = effects.any((entry) => entry.contains(': '));
+  return [
+    if (weapons.isNotEmpty) header(l10n.weaponsSection),
+    if (weapons.isNotEmpty)
+      sheetTable(
+        [
+          l10n.colName,
+          l10n.colCategory,
+          l10n.colSkill,
+          l10n.colGrip,
+          l10n.colRange,
+          l10n.colDamage,
+          l10n.colDeadliness,
+          l10n.colQualities
+        ],
+        [
+          for (final group in weapons)
+            for (final (i, row) in group.rows.indexed)
+              [
+                i == 0 ? nameCell(group) : '',
+                i == 0 ? trData(row.category) : '',
+                i == 0 || row.skill != group.first.skill
+                    ? trData(row.skill)
+                    : '',
+                trData(row.grip),
+                '${row.rangeMin}-${row.rangeMax}',
+                '${row.damage}',
+                '${row.deadliness}',
+                qualities([
+                  if (i == 0) ...group.sharedQualities,
+                  ...group.extraQualities(row),
+                ]),
+              ]
+        ],
+      ),
+    ...itemParagraphs(weapons, c, l10n),
+    if (armor.isNotEmpty) header(l10n.armorSection),
+    if (armor.isNotEmpty)
+      sheetTable(
+        [
+          l10n.colName,
+          l10n.colPhysical,
+          l10n.colSupernatural,
+          l10n.colQualities
+        ],
+        [
+          for (final group in armor)
+            [
+              nameCell(group),
+              '${group.first.physicalResistance}',
+              '${group.first.supernaturalResistance}',
+              qualities(group.sharedQualities),
+            ]
+        ],
+      ),
+    ...itemParagraphs(armor, c, l10n),
+    if (other.isNotEmpty) header(l10n.personalEffectsSection),
+    if (other.isNotEmpty)
+      pw.Text(effects.join(detailed ? '; ' : ', '),
+          style: const pw.TextStyle(fontSize: 9)),
+    ...itemParagraphs(other, c, l10n),
+  ];
 }
 
 // A named entry with its full description, as the original render dialog

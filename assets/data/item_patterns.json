@@ -6,7 +6,40 @@
             "book": "SL"
         },
         "xp_cost": 6,
-        "rarity_modifier": 4
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "bladed",
+            "types": [
+                "Weapon"
+            ],
+            "categories": [
+                "Swords"
+            ],
+            "has_any": [
+                "Razor-edged"
+            ],
+            "items": [
+                "Masakari",
+                "Ono",
+                "Moshi Sun Ax",
+                "Ichirō Sapper Ax",
+                "Ganzu Ring Ax",
+                "Bisentō",
+                "Saddle Cutter"
+            ],
+            "except": [
+                "Bokken",
+                "Kabutowari",
+                "Tekkan"
+            ]
+        },
+        "effects": [
+            {
+                "add": {
+                    "deadliness": 1
+                }
+            }
+        ]
     },
     {
         "name": "Kenzō Blade",
@@ -15,7 +48,26 @@
             "page": 109
         },
         "xp_cost": 8,
-        "rarity_modifier": 5
+        "rarity_modifier": 5,
+        "applies_to": {
+            "kind": "weapon",
+            "types": [
+                "Weapon"
+            ]
+        },
+        "effects": [
+            {
+                "add": {
+                    "deadliness": 1,
+                    "damage": -1
+                }
+            },
+            {
+                "gain": [
+                    "Resplendent"
+                ]
+            }
+        ]
     },
     {
         "name": "Shirogane Jade Inlay",
@@ -24,7 +76,42 @@
             "page": 109
         },
         "xp_cost": 3,
-        "rarity_modifier": 2
+        "rarity_modifier": 2,
+        "applies_to": {
+            "kind": "weapon_or_armor",
+            "types": [
+                "Weapon",
+                "Armor"
+            ]
+        },
+        "effects": [
+            {
+                "gain": [
+                    "Sacred"
+                ]
+            },
+            {
+                "when": {
+                    "types": [
+                        "Weapon"
+                    ]
+                },
+                "add": {
+                    "deadliness": -1
+                }
+            },
+            {
+                "when": {
+                    "types": [
+                        "Armor"
+                    ]
+                },
+                "add": {
+                    "physical_resistance": -1
+                }
+            }
+        ],
+        "situational": true
     },
     {
         "name": "Uchema's Technique",
@@ -33,7 +120,25 @@
             "page": 109
         },
         "xp_cost": 4,
-        "rarity_modifier": 3
+        "rarity_modifier": 3,
+        "applies_to": {
+            "kind": "armor",
+            "types": [
+                "Armor"
+            ]
+        },
+        "effects": [
+            {
+                "lose": [
+                    "Cumbersome"
+                ]
+            },
+            {
+                "add": {
+                    "physical_resistance": -1
+                }
+            }
+        ]
     },
     {
         "name": "Yasunori Steel",
@@ -42,7 +147,43 @@
             "page": 109
         },
         "xp_cost": 5,
-        "rarity_modifier": 4
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "weapon",
+            "types": [
+                "Weapon"
+            ]
+        },
+        "effects": [
+            {
+                "lose": [
+                    "Ceremonial",
+                    "Cumbersome",
+                    "Resplendent"
+                ],
+                "never": true
+            },
+            {
+                "when": {
+                    "lacks": [
+                        "Durable"
+                    ]
+                },
+                "gain": [
+                    "Durable"
+                ]
+            },
+            {
+                "when": {
+                    "has": [
+                        "Durable"
+                    ]
+                },
+                "add": {
+                    "deadliness": 1
+                }
+            }
+        ]
     },
     {
         "name": "Spirit of the Qamarist Pattern",
@@ -51,7 +192,20 @@
             "page": 117
         },
         "xp_cost": 5,
-        "rarity_modifier": 4
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "armor",
+            "types": [
+                "Armor"
+            ]
+        },
+        "effects": [
+            {
+                "add": {
+                    "supernatural_resistance": 1
+                }
+            }
+        ]
     },
     {
         "name": "Ghostlands Yodhaniya Pattern",
@@ -60,7 +214,24 @@
             "page": 117
         },
         "xp_cost": 6,
-        "rarity_modifier": 4
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "blunt",
+            "types": [
+                "Weapon"
+            ],
+            "categories": [
+                "Blunt Weapons"
+            ]
+        },
+        "effects": [
+            {
+                "add": {
+                    "damage": 1
+                }
+            }
+        ],
+        "situational": true
     },
     {
         "name": "Kökejin's Heart of the Wind Pattern",
@@ -69,7 +240,28 @@
             "page": 117
         },
         "xp_cost": 8,
-        "rarity_modifier": 5
+        "rarity_modifier": 5,
+        "applies_to": {
+            "kind": "polearm",
+            "types": [
+                "Weapon"
+            ],
+            "categories": [
+                "Polearms"
+            ],
+            "items": [
+                "Fire Lance (Polearm)"
+            ]
+        },
+        "effects": [
+            {
+                "gain": [
+                    "Razor-edged",
+                    "Durable"
+                ]
+            }
+        ],
+        "situational": true
     },
     {
         "name": "Agasha Pattern",
@@ -78,7 +270,35 @@
             "page": 105
         },
         "xp_cost": 6,
-        "rarity_modifier": 4
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "bladed",
+            "types": [
+                "Weapon"
+            ],
+            "categories": [
+                "Swords"
+            ],
+            "has_any": [
+                "Razor-edged"
+            ],
+            "items": [
+                "Masakari",
+                "Ono",
+                "Moshi Sun Ax",
+                "Ichirō Sapper Ax",
+                "Ganzu Ring Ax",
+                "Bisentō",
+                "Saddle Cutter"
+            ],
+            "except": [
+                "Bokken",
+                "Kabutowari",
+                "Tekkan"
+            ]
+        },
+        "effects": [],
+        "situational": true
     },
     {
         "name": "Akodo Pattern",
@@ -87,7 +307,16 @@
             "page": 93
         },
         "xp_cost": 6,
-        "rarity_modifier": 4
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "weapon_or_armor",
+            "types": [
+                "Weapon",
+                "Armor"
+            ]
+        },
+        "effects": [],
+        "situational": true
     },
     {
         "name": "Burning Water Pattern",
@@ -96,7 +325,18 @@
             "page": 93
         },
         "xp_cost": 6,
-        "rarity_modifier": 4
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "blasting_powder",
+            "types": [
+                "Personal Effect"
+            ],
+            "items": [
+                "Blasting Powder (1 Charge)"
+            ]
+        },
+        "effects": [],
+        "situational": true
     },
     {
         "name": "Concealment Pattern",
@@ -105,7 +345,33 @@
             "page": 93
         },
         "xp_cost": 6,
-        "rarity_modifier": 4
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "armor",
+            "types": [
+                "Armor"
+            ]
+        },
+        "effects": [
+            {
+                "lose": [
+                    "Ceremonial",
+                    "Resplendent"
+                ],
+                "never": true
+            },
+            {
+                "gain": [
+                    "Wargear"
+                ]
+            },
+            {
+                "add": {
+                    "supernatural_resistance": -1
+                }
+            }
+        ],
+        "situational": true
     },
     {
         "name": "Deadly Fangs Pattern",
@@ -114,7 +380,32 @@
             "page": 94
         },
         "xp_cost": 7,
-        "rarity_modifier": 4
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "polearm",
+            "types": [
+                "Weapon"
+            ],
+            "categories": [
+                "Polearms"
+            ],
+            "items": [
+                "Fire Lance (Polearm)"
+            ]
+        },
+        "effects": [
+            {
+                "gain": [
+                    "Cumbersome"
+                ]
+            },
+            {
+                "add": {
+                    "deadliness": 1
+                }
+            }
+        ],
+        "situational": true
     },
     {
         "name": "Fearsome Snarl Pattern",
@@ -123,7 +414,26 @@
             "page": 94
         },
         "xp_cost": 3,
-        "rarity_modifier": 1
+        "rarity_modifier": 1,
+        "applies_to": {
+            "kind": "weapon_or_armor",
+            "types": [
+                "Weapon",
+                "Armor"
+            ]
+        },
+        "effects": [
+            {
+                "lose": [
+                    "Concealable"
+                ]
+            },
+            {
+                "gain": [
+                    "Wargear"
+                ]
+            }
+        ]
     },
     {
         "name": "Ichir\u014d Pattern",
@@ -132,7 +442,31 @@
             "page": 94
         },
         "xp_cost": 4,
-        "rarity_modifier": -1
+        "rarity_modifier": -1,
+        "applies_to": {
+            "kind": "weapon_or_armor",
+            "types": [
+                "Weapon",
+                "Armor"
+            ]
+        },
+        "effects": [
+            {
+                "lose": [
+                    "Ceremonial",
+                    "Resplendent"
+                ],
+                "never": true
+            },
+            {
+                "price": {
+                    "multiply": 0.5,
+                    "round": "up"
+                }
+            }
+        ],
+        "rarity_min": 1,
+        "situational": true
     },
     {
         "name": "Mountain Silk Pattern",
@@ -141,7 +475,41 @@
             "page": 94
         },
         "xp_cost": 6,
-        "rarity_modifier": 3
+        "rarity_modifier": 3,
+        "applies_to": {
+            "kind": "armor",
+            "types": [
+                "Armor"
+            ]
+        },
+        "effects": [
+            {
+                "gain": [
+                    "Durable"
+                ]
+            },
+            {
+                "when": {
+                    "physical_resistance": {
+                        "max": 2
+                    }
+                },
+                "lose": [
+                    "Cumbersome"
+                ]
+            },
+            {
+                "when": {
+                    "physical_resistance": {
+                        "min": 3
+                    }
+                },
+                "add": {
+                    "physical_resistance": -1
+                }
+            }
+        ],
+        "situational": true
     },
     {
         "name": "Screaming Fire Pattern",
@@ -150,7 +518,18 @@
             "page": 94
         },
         "xp_cost": 6,
-        "rarity_modifier": 4
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "blasting_powder",
+            "types": [
+                "Personal Effect"
+            ],
+            "items": [
+                "Blasting Powder (1 Charge)"
+            ]
+        },
+        "effects": [],
+        "situational": true
     },
     {
         "name": "Toriyama's Endurance Pattern",
@@ -159,7 +538,30 @@
             "page": 94
         },
         "xp_cost": 3,
-        "rarity_modifier": 3
+        "rarity_modifier": 3,
+        "applies_to": {
+            "kind": "parchment",
+            "types": [
+                "Personal Effect"
+            ],
+            "items": [
+                "Assortment of Maps in Scroll Cases",
+                "Scroll designating rank",
+                "Drafting Paper",
+                "Pillow Book",
+                "Journal",
+                "Journal of Insights",
+                "Book of Poetry",
+                "Book of formulae",
+                "Book of mathematics",
+                "Numerous Books",
+                "Qamarist Holy Book",
+                "Map of Crab Lands",
+                "Map from Ivory Kingdoms to Sand Road"
+            ]
+        },
+        "effects": [],
+        "situational": true
     },
     {
         "name": "Woodwasp Pattern",
@@ -168,6 +570,53 @@
             "page": 99
         },
         "xp_cost": 5,
-        "rarity_modifier": 2
+        "rarity_modifier": 2,
+        "applies_to": {
+            "kind": "bow",
+            "types": [
+                "Weapon"
+            ],
+            "categories": [
+                "Bows"
+            ],
+            "items": [
+                "Shinjo Horsebow"
+            ]
+        },
+        "effects": [
+            {
+                "add": {
+                    "damage": 1,
+                    "deadliness": -1
+                }
+            }
+        ],
+        "situational": true
+    },
+    {
+        "name": "Pit-Forged Obsidian",
+        "reference": {
+            "book": "SL",
+            "page": 29
+        },
+        "xp_cost": 4,
+        "rarity_modifier": 4,
+        "applies_to": {
+            "kind": "any"
+        },
+        "effects": [
+            {
+                "add": {
+                    "damage": 1,
+                    "deadliness": 1
+                }
+            },
+            {
+                "gain": [
+                    "Unholy"
+                ]
+            }
+        ],
+        "situational": true
     }
 ]

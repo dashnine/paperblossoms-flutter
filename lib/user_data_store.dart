@@ -677,10 +677,18 @@ class UserDataStore {
       case 'qualities':
         gameData.qualities.addAll([for (final e in raw) Quality.fromJson(e)]);
       case 'item_patterns':
-        final patterns = [for (final e in raw) ItemPattern.fromJson(e)];
-        gameData.itemPatterns.addAll(patterns);
+        // A homebrew pattern replaces a stock one of the same name, as a
+        // homebrew school does: that is how a table corrects a pattern or
+        // rules it differently. An entry that is not a pattern at all is
+        // skipped without failing the rest of the file.
+        final patterns = _replaceByName(gameData.itemPatterns, [
+          for (final e in raw)
+            if (e is Map<String, dynamic> && e['name'] is String)
+              ItemPattern.fromJson(e)
+        ], (pattern) => pattern.name);
         // Patterns double as purchasable techniques (see GameData.load).
-        gameData.techniques.addAll(patterns.map(GameData.patternAsTechnique));
+        _replaceByName(gameData.techniques,
+            patterns.map(GameData.patternAsTechnique), (tech) => tech.name);
       case 'samurai_heritage':
         gameData.heritageEntries.addAll([
           for (final e in raw) HeritageEntry.fromJson(e),
